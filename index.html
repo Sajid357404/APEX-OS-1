@@ -178,6 +178,10 @@
         </div>
       </div>
       <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="quick-sync-top" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-obsidian-800 text-slate-300 border border-white/10 hover:border-gold-400/35 transition-all" title="Sync with Private GitHub Gist">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-gold-400"></i>
+          <span id="quick-sync-label" class="hidden sm:inline">Local</span>
+        </button>
         <button type="button" id="open-challenger-top" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gold-400/15 text-gold-200 border border-gold-400/30 hover:bg-gold-400/25 transition-all">
           <i data-lucide="swords" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline">Challenge Me</span>
@@ -803,6 +807,36 @@
         </div>
 
         <div class="pt-4 border-t border-white/10 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="font-semibold text-gold-300 uppercase tracking-wider text-[11px]">Free Cloud Sync (Phone ↔ Laptop via Private Gist)</div>
+            <span id="sync-status-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-400">Local Only</span>
+          </div>
+          <p class="text-slate-400 leading-relaxed">Syncs your encrypted-in-transit JSON privately to a secret GitHub Gist on your own account ($0 forever). Leave Gist ID blank on your first Push to auto-create one, then copy that Gist ID to your phone.</p>
+          <div class="space-y-2">
+            <input id="settings-gist-token" type="password" placeholder="GitHub Token (classic, gist scope only)..." class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-500" />
+            <div class="flex gap-2">
+              <input id="settings-gist-id" type="text" placeholder="Private Gist ID (auto-filled on first Push)" class="flex-1 bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-gold-200 placeholder-slate-500" />
+              <button type="button" id="settings-copy-gist-id" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-white/10">Copy ID</button>
+            </div>
+            <label class="flex items-center gap-2 text-slate-300 cursor-pointer pt-1">
+              <input id="settings-auto-sync" type="checkbox" class="accent-gold-400 rounded" />
+              <span>Auto-Sync Mode (auto-pull on open &amp; auto-push changes)</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="settings-save-sync" class="px-3.5 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold transition-all">Save Sync</button>
+            <button type="button" id="settings-push-sync" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-200 border border-gold-400/30">
+              <i data-lucide="cloud-upload" class="w-3.5 h-3.5"></i>
+              <span>Push to Cloud</span>
+            </button>
+            <button type="button" id="settings-pull-sync" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-300 border border-emerald-400/30">
+              <i data-lucide="cloud-download" class="w-3.5 h-3.5"></i>
+              <span>Pull from Cloud</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-4 border-t border-white/10 space-y-3">
           <div class="font-semibold text-gold-300 uppercase tracking-wider text-[11px]">Private Local-First Backup</div>
           <div class="flex flex-wrap gap-2">
             <button type="button" id="settings-export-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-white border border-white/10">
@@ -1068,7 +1102,8 @@
           ],
           reflections: [],
           focusMinutesLogged: 0,
-          aiConfig: { provider: 'local', apiKey: '' }
+          aiConfig: { provider: 'local', apiKey: '' },
+          lastModified: Date.now()
         };
       }
 
@@ -1088,7 +1123,8 @@
             ventures: Array.isArray(p.ventures) ? p.ventures : s.ventures,
             reflections: Array.isArray(p.reflections) ? p.reflections : [],
             focusMinutesLogged: typeof p.focusMinutesLogged === 'number' ? p.focusMinutesLogged : 0,
-            aiConfig: p.aiConfig || s.aiConfig
+            aiConfig: p.aiConfig || s.aiConfig,
+            lastModified: p.lastModified || Date.now()
           };
         } catch (e) {
           return createStarterState();
@@ -1119,8 +1155,138 @@
       let masteryChartInstance = null;
       let outputChartInstance = null;
 
+      const SYNC_KEY = 'apex_os_sync_cfg_v1';
+      function loadSyncCfg() {
+        try {
+          const r = localStorage.getItem(SYNC_KEY);
+          return r ? JSON.parse(r) : { token: '', gistId: '', autoSync: false, lastSynced: '' };
+        } catch (e) { return { token: '', gistId: '', autoSync: false, lastSynced: '' }; }
+      }
+      let syncCfg = loadSyncCfg();
+      let autoSyncTimer = null;
+      let isSyncing = false;
+
+      function saveSyncCfg() {
+        try { localStorage.setItem(SYNC_KEY, JSON.stringify(syncCfg)); } catch (e) {}
+      }
+
+      function updateSyncIndicators(customText) {
+        const topLabel = document.getElementById('quick-sync-label');
+        const badge = document.getElementById('sync-status-badge');
+        if (customText) {
+          if (topLabel) topLabel.textContent = customText;
+          if (badge) badge.textContent = customText;
+          return;
+        }
+        if (syncCfg.token && syncCfg.gistId) {
+          const txt = syncCfg.lastSynced ? 'Synced ' + syncCfg.lastSynced : (syncCfg.autoSync ? 'Auto-Sync' : 'Cloud Ready');
+          if (topLabel) topLabel.textContent = txt;
+          if (badge) { badge.textContent = txt; badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'; }
+        } else if (syncCfg.token) {
+          if (topLabel) topLabel.textContent = 'Push Ready';
+          if (badge) { badge.textContent = 'Ready for 1st Push'; badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-gold-400/15 text-gold-300'; }
+        } else {
+          if (topLabel) topLabel.textContent = 'Local';
+          if (badge) { badge.textContent = 'Local Only'; badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-white/5 text-slate-400'; }
+        }
+      }
+
+      function nowTimeShort() {
+        const d = new Date();
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+      }
+
+      async function pushToCloud(silent) {
+        if (!syncCfg.token) {
+          if (!silent) showToast('Add your GitHub token in API & Backup first.', 'error');
+          return false;
+        }
+        if (isSyncing) return false;
+        isSyncing = true;
+        updateSyncIndicators('Syncing...');
+        try {
+          const payload = {
+            description: 'APEX OS Private Cloud Sync (Auto-managed)',
+            public: false,
+            files: { 'apex-os-sync.json': { content: JSON.stringify(state, null, 2) } }
+          };
+          const url = syncCfg.gistId ? 'https://api.github.com/gists/' + encodeURIComponent(syncCfg.gistId) : 'https://api.github.com/gists';
+          const method = syncCfg.gistId ? 'PATCH' : 'POST';
+          const res = await fetch(url, {
+            method,
+            headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + syncCfg.token, 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+          const data = await res.json();
+          if (data.id && !syncCfg.gistId) {
+            syncCfg.gistId = data.id;
+            const idInput = document.getElementById('settings-gist-id');
+            if (idInput) idInput.value = data.id;
+          }
+          syncCfg.lastSynced = nowTimeShort();
+          saveSyncCfg();
+          updateSyncIndicators();
+          if (!silent) showToast('Synced to your private GitHub Gist!');
+          return true;
+        } catch (err) {
+          updateSyncIndicators('Sync Err');
+          if (!silent) showToast('Sync push failed: ' + err.message, 'error');
+          return false;
+        } finally {
+          isSyncing = false;
+        }
+      }
+
+      async function pullFromCloud(silent) {
+        if (!syncCfg.token || !syncCfg.gistId) {
+          if (!silent) showToast('Enter both GitHub Token and Gist ID to pull.', 'error');
+          return false;
+        }
+        if (isSyncing) return false;
+        isSyncing = true;
+        updateSyncIndicators('Pulling...');
+        try {
+          const res = await fetch('https://api.github.com/gists/' + encodeURIComponent(syncCfg.gistId), {
+            headers: { 'Accept': 'application/vnd.github+json', 'Authorization': 'Bearer ' + syncCfg.token }
+          });
+          if (!res.ok) throw new Error('GitHub HTTP ' + res.status);
+          const data = await res.json();
+          const raw = data.files && data.files['apex-os-sync.json'] ? data.files['apex-os-sync.json'].content : null;
+          if (!raw) throw new Error('apex-os-sync.json not found in Gist');
+          const remote = JSON.parse(raw);
+          if (!Array.isArray(remote.notes)) throw new Error('Invalid cloud state');
+          if (silent && remote.lastModified && state.lastModified && remote.lastModified <= state.lastModified) {
+            syncCfg.lastSynced = nowTimeShort();
+            saveSyncCfg();
+            updateSyncIndicators();
+            return true;
+          }
+          state = remote;
+          selectedNoteId = state.notes[0]?.id || null;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+          syncCfg.lastSynced = nowTimeShort();
+          saveSyncCfg();
+          updateSyncIndicators();
+          switchView(currentView);
+          if (!silent) showToast('Pulled latest APEX OS data from cloud!');
+          return true;
+        } catch (err) {
+          updateSyncIndicators('Sync Err');
+          if (!silent) showToast('Sync pull failed: ' + err.message, 'error');
+          return false;
+        } finally {
+          isSyncing = false;
+        }
+      }
+
       function saveState() {
+        state.lastModified = Date.now();
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        if (syncCfg.autoSync && syncCfg.token) {
+          if (autoSyncTimer) clearTimeout(autoSyncTimer);
+          autoSyncTimer = setTimeout(() => { pushToCloud(true); }, 2200);
+        }
       }
 
       function showToast(msg, type) {
@@ -2396,9 +2562,50 @@
       function openSettings() {
         document.getElementById('settings-ai-provider').value = state.aiConfig.provider || 'local';
         document.getElementById('settings-ai-key').value = state.aiConfig.apiKey || '';
+        document.getElementById('settings-gist-token').value = syncCfg.token || '';
+        document.getElementById('settings-gist-id').value = syncCfg.gistId || '';
+        document.getElementById('settings-auto-sync').checked = !!syncCfg.autoSync;
+        updateSyncIndicators();
         document.getElementById('reset-confirm-box').classList.add('hidden');
         document.getElementById('settings-modal').classList.remove('hidden');
       }
+      document.getElementById('quick-sync-top').addEventListener('click', () => {
+        if (!syncCfg.token) { openSettings(); return; }
+        pushToCloud(false);
+      });
+      document.getElementById('settings-save-sync').addEventListener('click', () => {
+        syncCfg.token = document.getElementById('settings-gist-token').value.trim();
+        syncCfg.gistId = document.getElementById('settings-gist-id').value.trim();
+        syncCfg.autoSync = document.getElementById('settings-auto-sync').checked;
+        saveSyncCfg();
+        updateSyncIndicators();
+        showToast('Cloud Sync settings saved');
+      });
+      document.getElementById('settings-push-sync').addEventListener('click', () => {
+        syncCfg.token = document.getElementById('settings-gist-token').value.trim();
+        syncCfg.gistId = document.getElementById('settings-gist-id').value.trim();
+        syncCfg.autoSync = document.getElementById('settings-auto-sync').checked;
+        saveSyncCfg();
+        pushToCloud(false);
+      });
+      document.getElementById('settings-pull-sync').addEventListener('click', () => {
+        syncCfg.token = document.getElementById('settings-gist-token').value.trim();
+        syncCfg.gistId = document.getElementById('settings-gist-id').value.trim();
+        syncCfg.autoSync = document.getElementById('settings-auto-sync').checked;
+        saveSyncCfg();
+        pullFromCloud(false);
+      });
+      document.getElementById('settings-copy-gist-id').addEventListener('click', () => {
+        const val = document.getElementById('settings-gist-id').value.trim();
+        if (!val) { showToast('Push once first to generate your Gist ID', 'error'); return; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(val).then(() => showToast('Gist ID copied!')).catch(() => {});
+        } else {
+          const el = document.getElementById('settings-gist-id');
+          el.select(); document.execCommand('copy');
+          showToast('Gist ID copied!');
+        }
+      });
       document.getElementById('open-settings-sidebar').addEventListener('click', openSettings);
       document.getElementById('open-settings-top').addEventListener('click', openSettings);
       document.getElementById('close-settings-modal').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
@@ -2446,7 +2653,10 @@
       });
 
       switchView('dashboard');
-
+      updateSyncIndicators();
+      if (syncCfg.autoSync && syncCfg.token && syncCfg.gistId) {
+        pullFromCloud(true);
+      }
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});
