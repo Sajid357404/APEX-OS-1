@@ -402,27 +402,63 @@
 
       <!-- ==================== VIEW 2: SECOND BRAIN ==================== -->
       <section id="view-second-brain" class="view-section hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="flex items-center gap-2 bg-obsidian-900 p-1 rounded-xl border border-white/10 w-fit">
-            <button type="button" id="sb-tab-notes" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-all">Notes &amp; Editor</button>
-            <button type="button" id="sb-tab-graph" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">Knowledge Graph</button>
-          </div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <div class="relative flex-1 sm:flex-initial">
-              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-              <input id="sb-search" type="text" placeholder="Search notes or #tags..." class="w-full sm:w-52 bg-obsidian-900 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500" />
+        <!-- Second Brain 2.0 Header & Learning Progression Strip -->
+        <div class="gold-card rounded-2xl p-4 sm:p-5 gold-glow">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-gold-300">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                Second Brain 2.0 · AI Daily Discovery Engine
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">Interdisciplinary Mastery: <span id="sb2-mastery-pct" class="text-gold-300 font-mono">0%</span></h2>
+              <p class="text-xs text-slate-400">Discover cross-disciplinary knowledge daily. Only what you deliberately save enters your permanent library.</p>
             </div>
-            <button type="button" id="sb-find-connections" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-gold-400/15 text-gold-200 border border-gold-400/30 hover:bg-gold-400/25 transition-all">
-              <i data-lucide="git-merge" class="w-3.5 h-3.5"></i>
-              <span>Suggest Links</span>
-            </button>
-            <button type="button" id="sb-new-note" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold-400 hover:bg-gold-300 text-obsidian-950 transition-all">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>New Note</span>
-            </button>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+              <div class="px-3 py-2 rounded-xl bg-obsidian-950/85 border border-white/5">
+                <div class="text-[10px] text-slate-400">Lessons Done</div>
+                <div id="sb2-stat-lessons" class="text-sm font-bold font-mono text-white">0</div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-obsidian-950/85 border border-white/5">
+                <div class="text-[10px] text-slate-400">Quiz Score</div>
+                <div id="sb2-stat-quiz" class="text-sm font-bold font-mono text-emerald-300">—</div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-obsidian-950/85 border border-white/5">
+                <div class="text-[10px] text-slate-400">Saved Notes</div>
+                <div id="sb2-stat-saved" class="text-sm font-bold font-mono text-gold-300">0</div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-obsidian-950/85 border border-white/5">
+                <div class="text-[10px] text-slate-400">Due Revision</div>
+                <div id="sb2-stat-revision" class="text-sm font-bold font-mono text-amber-300">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top View Switcher (Preserves sb-tab-notes & sb-tab-graph) -->
+          <div class="mt-4 pt-3.5 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="sb-tab-discovery" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-gold-400 text-obsidian-950 transition-all">Today's Lesson</button>
+              <button type="button" id="sb-tab-connections" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 text-slate-300 border border-white/10 hover:text-white transition-all">Knowledge Connections</button>
+              <button type="button" id="sb-tab-notes" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 text-slate-300 border border-white/10 hover:text-white transition-all">Notes &amp; Editor</button>
+              <button type="button" id="sb-tab-graph" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 text-slate-300 border border-white/10 hover:text-white transition-all">Knowledge Graph</button>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <div class="relative flex-1 sm:flex-initial">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="sb-search" type="text" placeholder="Search notes or #tags..." class="w-full sm:w-44 bg-obsidian-900 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500" />
+              </div>
+              <button type="button" id="sb-find-connections" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-gold-400/15 text-gold-200 border border-gold-400/30 hover:bg-gold-400/25 transition-all">
+                <i data-lucide="git-merge" class="w-3.5 h-3.5"></i>
+                <span>Suggest Links</span>
+              </button>
+              <button type="button" id="sb-new-note" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gold-400 hover:bg-gold-300 text-obsidian-950 transition-all">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>New Note</span>
+              </button>
+            </div>
           </div>
         </div>
 
+        <!-- Existing Suggested Connections Banner (Preserved) -->
         <div id="sb-suggestions-panel" class="hidden gold-card rounded-2xl p-4 border-gold-400/30">
           <div class="flex items-center justify-between mb-2">
             <div class="text-xs font-semibold text-gold-300 flex items-center gap-1.5">
@@ -434,7 +470,61 @@
           <div id="sb-suggestions-list" class="space-y-2"></div>
         </div>
 
-        <div id="sb-notes-pane" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- ==================== PANE A: TODAY'S LESSON — AI DISCOVERY ENGINE ==================== -->
+        <div id="sb-discovery-pane" class="space-y-4">
+          <!-- Discovery Control Deck (6 AI Teaching Modes) -->
+          <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-white">Today's Lesson — AI Discovery Engine</h3>
+                <p class="text-xs text-slate-400">No topic needed. Click generate and let APEX OS discover a high-value interdisciplinary concept tailored to your learning memory.</p>
+              </div>
+              <button type="button" id="sb2-btn-today" class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-obsidian-950 font-bold text-xs sm:text-sm shadow-lg transition-all">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>Generate Today's Lesson</span>
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2 pt-2 border-t border-white/5">
+              <button type="button" data-sb2-mode="explore" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 hover:bg-gold-400/15 text-slate-200 border border-white/10 hover:border-gold-400/35 transition-all">Explore Something New</button>
+              <button type="button" data-sb2-mode="deep-dive" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 hover:bg-gold-400/15 text-slate-200 border border-white/10 hover:border-gold-400/35 transition-all">Deep Dive</button>
+              <button type="button" data-sb2-mode="connect" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 hover:bg-gold-400/15 text-gold-200 border border-gold-400/25 hover:border-gold-400/45 transition-all">Connect My Knowledge</button>
+              <button type="button" data-sb2-mode="surprise" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 hover:bg-gold-400/15 text-slate-200 border border-white/10 hover:border-gold-400/35 transition-all">Surprise Me</button>
+              <button type="button" data-sb2-mode="continue" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 hover:bg-gold-400/15 text-emerald-300 border border-emerald-500/25 hover:border-emerald-400/45 transition-all">Continue Learning</button>
+            </div>
+          </div>
+
+          <!-- Spaced Repetition Revision Queue Banner (if items due) -->
+          <div id="sb2-revision-banner" class="hidden gold-card rounded-2xl p-4 border-amber-400/30 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-amber-300 flex items-center gap-1.5"><i data-lucide="repeat" class="w-3.5 h-3.5"></i> Spaced Repetition — Concepts Due for Review</span>
+              <span class="text-[11px] text-slate-400">Recall before expanding</span>
+            </div>
+            <div id="sb2-revision-list" class="space-y-2"></div>
+          </div>
+
+          <!-- Active Lesson Canvas -->
+          <div id="sb2-lesson-container" class="space-y-4"></div>
+        </div>
+
+        <!-- ==================== PANE B: KNOWLEDGE CONNECTIONS ==================== -->
+        <div id="sb-connections-pane" class="hidden space-y-4">
+          <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Knowledge Connections — Cross-Disciplinary Bridge Finder</h3>
+                <p class="text-xs text-slate-400">Proactively connects your saved notes and studied lessons across disciplines.</p>
+              </div>
+              <button type="button" id="sb2-ai-connect-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold-400/15 text-gold-200 border border-gold-400/35 hover:bg-gold-400/25">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Discover Deeper Bridges</span>
+              </button>
+            </div>
+            <div id="sb2-connections-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- ==================== PANE C: NOTES & EDITOR (100% PRESERVED) ==================== -->
+        <div id="sb-notes-pane" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-4 gold-card rounded-2xl p-3 flex flex-col max-h-[540px]">
             <div id="sb-tag-filters" class="flex items-center gap-1.5 flex-wrap pb-2.5 mb-2.5 border-b border-white/5"></div>
             <div id="sb-notes-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
@@ -462,6 +552,7 @@
           </div>
         </div>
 
+        <!-- ==================== PANE D: FULL KNOWLEDGE GRAPH (100% PRESERVED) ==================== -->
         <div id="sb-graph-pane" class="hidden gold-card rounded-2xl p-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -615,66 +706,239 @@
 
       <!-- ==================== VIEW 7: BUSINESS LAB ==================== -->
       <section id="view-business-lab" class="view-section hidden space-y-5">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <!-- Unit Economics Calculator -->
-          <div class="lg:col-span-5 space-y-4">
-            <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <h2 class="text-sm font-semibold text-white">Unit Economics Sandbox</h2>
-                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-gold-400/15 text-gold-300">Live Math</span>
+        <!-- Business Lab Mastery & Progress Header -->
+        <div class="gold-card rounded-2xl p-4 sm:p-5 gold-glow">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-gold-300">
+                <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+                Business Education &amp; Simulation Laboratory
               </div>
-              <div class="grid grid-cols-2 gap-2.5 text-xs">
-                <div>
-                  <label for="biz-price" class="block text-slate-400 mb-1">Unit Price ($)</label>
-                  <input id="biz-price" type="number" min="0" step="0.5" value="19" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
-                </div>
-                <div>
-                  <label for="biz-var-cost" class="block text-slate-400 mb-1">Variable Cost ($)</label>
-                  <input id="biz-var-cost" type="number" min="0" step="0.5" value="2" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
-                </div>
-                <div>
-                  <label for="biz-fixed-cost" class="block text-slate-400 mb-1">Monthly Fixed ($)</label>
-                  <input id="biz-fixed-cost" type="number" min="0" step="1" value="0" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
-                </div>
-                <div>
-                  <label for="biz-units" class="block text-slate-400 mb-1">Monthly Sales</label>
-                  <input id="biz-units" type="number" min="0" step="1" value="25" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
-                </div>
+              <h2 class="text-base sm:text-lg font-bold text-white mt-0.5">Earned Mastery: <span id="biz-mastery-pct" class="text-gold-300 font-mono">0%</span></h2>
+              <p class="text-xs text-slate-400">Mastery increases only from graded assessments &amp; completed practical assignments—not opening tabs.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div class="px-3 py-2 rounded-xl bg-obsidian-950/85 border border-white/5">
+                <div class="text-[10px] text-slate-400">Assessments</div>
+                <div id="biz-prog-quizzes" class="text-sm font-bold font-mono text-white">0/16</div>
               </div>
-              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/5 text-center">
-                <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
-                  <div class="text-[10px] text-slate-400">Gross Margin</div>
-                  <div id="biz-margin-out" class="text-sm font-bold font-mono text-gold-300">0%</div>
+              <div class="px-3 py-2 rounded-xl bg-obsidian-950/85 border border-white/5">
+                <div class="text-[10px] text-slate-400">Accuracy</div>
+                <div id="biz-prog-accuracy" class="text-sm font-bold font-mono text-emerald-300">—</div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-obsidian-950/85 border border-white/5">
+                <div class="text-[10px] text-slate-400">Assignments</div>
+                <div id="biz-prog-assignments" class="text-sm font-bold font-mono text-gold-300">0/8</div>
+              </div>
+              <div class="px-3 py-2 rounded-xl bg-obsidian-950/85 border border-white/5">
+                <div class="text-[10px] text-slate-400">Mistakes</div>
+                <div id="biz-prog-mistakes" class="text-sm font-bold font-mono text-rose-300">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Environment Navigation Tabs -->
+          <div class="mt-4 pt-3.5 border-t border-white/5 flex flex-wrap gap-1.5" role="tablist" aria-label="Business Lab Environments">
+            <button type="button" data-biz-tab="cases" class="biz-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">1. Case Studies</button>
+            <button type="button" data-biz-tab="finance" class="biz-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">2. Financial Intelligence</button>
+            <button type="button" data-biz-tab="builder" class="biz-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">3. Business Builder</button>
+            <button type="button" data-biz-tab="simulation" class="biz-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">4. Simulation &amp; Pipeline</button>
+            <button type="button" data-biz-tab="strategy" class="biz-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">5. Strategy &amp; Acquisition</button>
+            <button type="button" id="biz-toggle-mistakes" class="ml-auto px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-900 text-rose-300 border border-rose-500/25 hover:bg-rose-500/10 transition-all">Retention &amp; Mistake Log</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Mistake & Retention Review Panel -->
+        <div id="biz-mistakes-panel" class="hidden gold-card rounded-2xl p-4 border-rose-500/30 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-300">Knowledge Retention — Mistakes to Review</h3>
+            <button type="button" id="biz-close-mistakes" class="text-xs text-slate-400 hover:text-white">Close</button>
+          </div>
+          <div id="biz-mistakes-list" class="space-y-2 text-xs"></div>
+        </div>
+
+        <!-- ========== ENV 1: BUSINESS CASE STUDIES ========== -->
+        <div id="biz-pane-cases" class="biz-pane space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="biz-case-selector" class="flex flex-wrap gap-2"></div>
+            <button type="button" id="biz-case-ai-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold-400/15 text-gold-200 border border-gold-400/35 hover:bg-gold-400/25 transition-all">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Gemini Case Deep-Dive</span>
+            </button>
+          </div>
+          <div id="biz-case-content" class="space-y-4"></div>
+        </div>
+
+        <!-- ========== ENV 2: FINANCIAL INTELLIGENCE ========== -->
+        <div id="biz-pane-finance" class="biz-pane hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap gap-1.5" id="biz-fin-subtabs">
+              <button type="button" data-fin-tab="income" class="fin-subtab px-3 py-1.5 rounded-xl text-xs font-medium">Income Statement</button>
+              <button type="button" data-fin-tab="balance" class="fin-subtab px-3 py-1.5 rounded-xl text-xs font-medium">Balance Sheet</button>
+              <button type="button" data-fin-tab="cashflow" class="fin-subtab px-3 py-1.5 rounded-xl text-xs font-medium">Cash Flow</button>
+              <button type="button" data-fin-tab="ratios" class="fin-subtab px-3 py-1.5 rounded-xl text-xs font-medium">Ratio Analysis Lab</button>
+            </div>
+            <button type="button" id="biz-fin-ai-btn" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold-400/15 text-gold-200 border border-gold-400/35 hover:bg-gold-400/25 transition-all">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              <span>Gemini Financial Coach</span>
+            </button>
+          </div>
+          <div id="biz-fin-content" class="space-y-4"></div>
+        </div>
+
+        <!-- ========== ENV 3: BUSINESS BUILDER ========== -->
+        <div id="biz-pane-builder" class="biz-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 gold-card rounded-2xl p-3 space-y-1.5" id="biz-builder-nav"></div>
+          <div class="lg:col-span-8 gold-card rounded-2xl p-4 sm:p-5 space-y-4" id="biz-builder-workspace"></div>
+        </div>
+
+        <!-- ========== ENV 4: BUSINESS SIMULATION & VENTURE PIPELINE ========== -->
+        <div id="biz-pane-simulation" class="biz-pane hidden space-y-5">
+          <!-- Scenario Presets & Assumptions Banner -->
+          <div class="gold-card rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-semibold text-gold-300">Simulation Mode · Assumptions vs. Actuals</div>
+              <p class="text-[11px] text-slate-400">All sandbox figures are hypothetical modeling assumptions—not actual accounting results. Includes realistic fixed &amp; operating overhead.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-sim-preset="saas" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-obsidian-800 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30">Micro-SaaS</button>
+              <button type="button" data-sim-preset="ecom" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-obsidian-800 hover:bg-gold-400/20 text-slate-200 border border-white/10">E-Commerce</button>
+              <button type="button" data-sim-preset="service" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-obsidian-800 hover:bg-gold-400/20 text-slate-200 border border-white/10">Agency / Service</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Upgraded Unit Economics & Cash-Flow Sandbox -->
+            <div class="lg:col-span-6 space-y-4">
+              <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-white">Unit Economics &amp; Cash-Flow Sandbox</h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/30">Assumed Inputs</span>
                 </div>
-                <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
-                  <div class="text-[10px] text-slate-400">Net / Month</div>
-                  <div id="biz-profit-out" class="text-sm font-bold font-mono text-emerald-300">$0</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+                  <div>
+                    <label for="biz-price" class="block text-slate-400 mb-1">Unit Price ($)</label>
+                    <input id="biz-price" type="number" min="0" step="0.5" value="29" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="biz-var-cost" class="block text-slate-400 mb-1">Variable Cost ($)</label>
+                    <input id="biz-var-cost" type="number" min="0" step="0.5" value="4" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="biz-units" class="block text-slate-400 mb-1">Month 1 Units</label>
+                    <input id="biz-units" type="number" min="0" step="1" value="40" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="biz-fixed-cost" class="block text-slate-400 mb-1">Fixed Overhead ($)</label>
+                    <input id="biz-fixed-cost" type="number" min="0" step="10" value="450" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="biz-other-exp" class="block text-slate-400 mb-1">Other OpEx ($)</label>
+                    <input id="biz-other-exp" type="number" min="0" step="10" value="150" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="biz-cac" class="block text-slate-400 mb-1">CAC / Cust ($)</label>
+                    <input id="biz-cac" type="number" min="0" step="1" value="35" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="biz-churn" class="block text-slate-400 mb-1">Monthly Churn (%)</label>
+                    <input id="biz-churn" type="number" min="0" max="100" step="1" value="8" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="biz-growth" class="block text-slate-400 mb-1">MoM Growth (%)</label>
+                    <input id="biz-growth" type="number" min="-50" max="200" step="1" value="12" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
+                  <div>
+                    <label for="biz-start-cash" class="block text-slate-400 mb-1">Starting Cash ($)</label>
+                    <input id="biz-start-cash" type="number" min="0" step="100" value="3000" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                  </div>
                 </div>
-                <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
-                  <div class="text-[10px] text-slate-400">Break-Even</div>
-                  <div id="biz-breakeven-out" class="text-sm font-bold font-mono text-white">0</div>
+
+                <!-- Core Metrics Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-white/5 text-center">
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                    <div class="text-[10px] text-slate-400">Revenue / Mo</div>
+                    <div id="biz-rev-out" class="text-sm font-bold font-mono text-white">$0</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                    <div class="text-[10px] text-slate-400">Gross Margin</div>
+                    <div id="biz-margin-out" class="text-sm font-bold font-mono text-gold-300">0%</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                    <div class="text-[10px] text-slate-400">Net Operating</div>
+                    <div id="biz-profit-out" class="text-sm font-bold font-mono text-emerald-300">$0</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                    <div class="text-[10px] text-slate-400">Break-Even</div>
+                    <div id="biz-breakeven-out" class="text-sm font-bold font-mono text-white">0 u</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                    <div class="text-[10px] text-slate-400">Contrib / Unit</div>
+                    <div id="biz-contrib-out" class="text-sm font-bold font-mono text-gold-200">$0</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                    <div class="text-[10px] text-slate-400">Gross LTV</div>
+                    <div id="biz-ltv-out" class="text-sm font-bold font-mono text-white">$0</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                    <div class="text-[10px] text-slate-400">LTV : CAC</div>
+                    <div id="biz-ltvcac-out" class="text-sm font-bold font-mono text-gold-300">—</div>
+                  </div>
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                    <div class="text-[10px] text-slate-400">CAC Payback</div>
+                    <div id="biz-payback-out" class="text-sm font-bold font-mono text-slate-200">—</div>
+                  </div>
+                </div>
+                <div id="biz-sim-diagnostic" class="text-[11px] p-3 rounded-xl bg-obsidian-950/85 border border-white/5 text-slate-300"></div>
+              </div>
+
+              <!-- 6-Month Cash-Flow Forecast -->
+              <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-white">6-Month Cash-Flow Forecast</h3>
+                  <button type="button" id="biz-sim-ai-btn" class="text-xs text-gold-300 hover:text-gold-200 font-medium">Stress-Test Model</button>
+                </div>
+                <div class="relative h-52">
+                  <canvas id="biz-cashflow-chart"></canvas>
+                </div>
+                <div class="overflow-x-auto">
+                  <table class="w-full text-[11px] font-mono text-left">
+                    <thead class="text-slate-400 border-b border-white/10">
+                      <tr><th class="py-1.5">Mo</th><th>Units</th><th>Revenue</th><th>Costs+CAC</th><th>Net CF</th><th>Cash Bal</th></tr>
+                    </thead>
+                    <tbody id="biz-cashflow-table" class="divide-y divide-white/5 text-slate-200"></tbody>
+                  </table>
                 </div>
               </div>
             </div>
 
-            <form id="venture-form" class="gold-card rounded-2xl p-4 sm:p-5 space-y-2.5">
-              <h2 class="text-sm font-semibold text-white">Add Venture / Experiment</h2>
-              <input id="ven-name" type="text" placeholder="Project or offer name..." class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500" required />
-              <textarea id="ven-hypothesis" rows="2" placeholder="Lean hypothesis &amp; zero-cost distribution channel..." class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500" required></textarea>
-              <select id="ven-stage" class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-200">
-                <option value="Idea">Stage: Idea</option>
-                <option value="Testing">Stage: Testing</option>
-                <option value="Validated">Stage: Validated</option>
-                <option value="Paused">Stage: Paused</option>
-              </select>
-              <button type="submit" class="w-full bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs py-2.5 rounded-xl transition-all">Save Experiment</button>
-            </form>
-          </div>
+            <!-- Preserved Venture Pipeline -->
+            <div class="lg:col-span-6 space-y-4">
+              <form id="venture-form" class="gold-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+                <h3 class="text-sm font-semibold text-white">Venture Pipeline — Add Experiment</h3>
+                <input id="ven-name" type="text" placeholder="Project or offer name..." class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500" required />
+                <textarea id="ven-hypothesis" rows="2" placeholder="Lean hypothesis, target customer &amp; distribution channel..." class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500" required></textarea>
+                <select id="ven-stage" class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-200">
+                  <option value="Idea">Stage: Idea</option>
+                  <option value="Testing">Stage: Testing</option>
+                  <option value="Validated">Stage: Validated</option>
+                  <option value="Paused">Stage: Paused</option>
+                </select>
+                <button type="submit" class="w-full bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs py-2.5 rounded-xl transition-all">Save Experiment</button>
+              </form>
 
-          <div class="lg:col-span-7 space-y-3">
-            <h2 class="text-sm font-semibold text-white">Venture Pipeline</h2>
-            <div id="ventures-list" class="space-y-3"></div>
+              <div class="space-y-3">
+                <h3 class="text-sm font-semibold text-white">Active Ventures</h3>
+                <div id="ventures-list" class="space-y-3"></div>
+              </div>
+            </div>
           </div>
+        </div>
+
+        <!-- ========== ENV 5: STRATEGY & ACQUISITION ========== -->
+        <div id="biz-pane-strategy" class="biz-pane hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 gold-card rounded-2xl p-3 space-y-1.5" id="biz-strategy-nav"></div>
+          <div class="lg:col-span-8 space-y-4" id="biz-strategy-content"></div>
         </div>
       </section>
 
@@ -1100,6 +1364,19 @@
               stage: 'Testing'
             }
           ],
+          bizLab: {
+            assessments: {},
+            mistakes: [],
+            assignments: {}
+          },
+          sb2: {
+            studiedTopics: [],
+            notInterested: [],
+            unfinishedLesson: null,
+            assessments: {},
+            revisionQueue: [],
+            reviewsCompleted: 0
+          },
           reflections: [],
           focusMinutesLogged: 0,
           aiConfig: { provider: 'local', apiKey: '' },
@@ -1121,6 +1398,19 @@
             research: Array.isArray(p.research) ? p.research : s.research,
             habits: Array.isArray(p.habits) ? p.habits : s.habits,
             ventures: Array.isArray(p.ventures) ? p.ventures : s.ventures,
+            bizLab: (p.bizLab && typeof p.bizLab === 'object') ? {
+              assessments: p.bizLab.assessments || {},
+              mistakes: Array.isArray(p.bizLab.mistakes) ? p.bizLab.mistakes : [],
+              assignments: p.bizLab.assignments || {}
+            } : s.bizLab,
+            sb2: (p.sb2 && typeof p.sb2 === 'object') ? {
+              studiedTopics: Array.isArray(p.sb2.studiedTopics) ? p.sb2.studiedTopics : [],
+              notInterested: Array.isArray(p.sb2.notInterested) ? p.sb2.notInterested : [],
+              unfinishedLesson: p.sb2.unfinishedLesson || null,
+              assessments: p.sb2.assessments || {},
+              revisionQueue: Array.isArray(p.sb2.revisionQueue) ? p.sb2.revisionQueue : [],
+              reviewsCompleted: typeof p.sb2.reviewsCompleted === 'number' ? p.sb2.reviewsCompleted : 0
+            } : s.sb2,
             reflections: Array.isArray(p.reflections) ? p.reflections : [],
             focusMinutesLogged: typeof p.focusMinutesLogged === 'number' ? p.focusMinutesLogged : 0,
             aiConfig: p.aiConfig || s.aiConfig,
@@ -1135,7 +1425,7 @@
       let currentView = 'dashboard';
       let selectedNoteId = state.notes[0] ? state.notes[0].id : null;
       let activeTagFilter = 'all';
-      let sbMode = 'notes';
+      let sbMode = 'discovery';
       let activeDrill = null;
       let drillAnswered = false;
       let decisionFilter = 'all';
@@ -1208,7 +1498,7 @@
           const payload = {
             description: 'APEX OS Private Cloud Sync (Auto-managed)',
             public: false,
-            files: { 'apex-os-sync.json': { content: JSON.stringify(state, null, 2) } }
+            files: { 'apex-os-sync.json': { content: JSON.stringify({ ...state, aiConfig: { provider: state.aiConfig.provider, apiKey: '' } }, null, 2) } }
           };
           const url = syncCfg.gistId ? 'https://api.github.com/gists/' + encodeURIComponent(syncCfg.gistId) : 'https://api.github.com/gists';
           const method = syncCfg.gistId ? 'PATCH' : 'POST';
@@ -1262,7 +1552,13 @@
             updateSyncIndicators();
             return true;
           }
-          state = remote;
+          const localKey = state.aiConfig ? state.aiConfig.apiKey : '';
+          const localProv = state.aiConfig ? state.aiConfig.provider : 'local';
+          state = {
+            ...createStarterState(),
+            ...remote,
+            aiConfig: { provider: (remote.aiConfig && remote.aiConfig.provider) || localProv, apiKey: localKey }
+          };
           selectedNoteId = state.notes[0]?.id || null;
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
           syncCfg.lastSynced = nowTimeShort();
@@ -1573,9 +1869,558 @@
         tick();
       }
 
-      // ==================== SECOND BRAIN ====================
+      // ==================== SECOND BRAIN 2.0 (AI DISCOVERY & INTERDISCIPLINARY ENGINE) ====================
+      const SB2_DISCIPLINES = [
+        'Economics', 'Finance', 'Business', 'Psychology', 'Behavioral Economics',
+        'Biology', 'Neuroscience', 'Mathematics', 'Statistics', 'Physics',
+        'Philosophy', 'History', 'Technology', 'Artificial Intelligence',
+        'Sociology', 'Political Science', 'Evolution', 'Systems Thinking', 'Decision Science'
+      ];
+
+      const SB2_CURATED_LESSONS = [
+        {
+          id: 'cur_compounding',
+          topic: 'Compounding & Non-Linear Accumulation',
+          primaryDiscipline: 'Mathematics & Systems Thinking',
+          sourceNote: 'General interdisciplinary foundation (Mathematical exponential growth; no fabricated citations)',
+          bigIdea: {
+            what: 'Compounding occurs when the output of a system feeds back into its input, causing growth or decay to accelerate proportionally to its current size rather than adding a constant amount.',
+            whyMatters: 'Human brains evolved to intuit linear change (1, 2, 3, 4), so we systematically underestimate small daily advantages and small hidden liabilities over multi-year horizons.',
+            whyLearn: 'Understanding compounding separates short-term busyness from assets—financial, cognitive, and relational—that become harder to stop the longer they run.'
+          },
+          foundations: 'In linear growth, each step adds a fixed constant (A + b·t). In compounding, each step multiplies the existing base by (1 + r), yielding A·(1 + r)^t. Early progress looks deceptively flat ("the valley of disappointment"), while the majority of visible gains arrive in the final third of the timeline. Critically, compounding works in reverse too: debt, technical neglect, and bad habits compound downward.',
+          connections: [
+            { discipline: 'Finance', concept: 'Compound Interest', commonality: 'Returns generate their own returns on a growing principal base.', diff: 'Governed by explicit interest rates and discrete compounding periods.', example: 'Reinvesting dividends or business free cash flow instead of withdrawing profits.', significance: 'Time in a positive-return asset often outweighs trying to time short-term swings.' },
+            { discipline: 'Biology', concept: 'Exponential Population Growth', commonality: 'Each generation reproduces proportionally to current population size.', diff: 'Biological growth hits carrying-capacity limits (logistic S-curve) due to scarce resources.', example: 'Bacterial colonies doubling every 20 minutes until nutrients run out.', significance: 'Reminds strategists that no exponential curve grows forever—always model ceiling limits.' },
+            { discipline: 'Psychology', concept: 'Cumulative Behavioral Habits', commonality: 'Small repeated actions strengthen neural pathways and identity over time.', diff: 'Subject to plateau effects and willpower friction rather than pure math.', example: '15 minutes of daily active recall compounding into deep domain fluency over a year.', significance: 'Consistency beats intensity when the payoff curve is non-linear.' },
+            { discipline: 'Technology', concept: 'Network Effects', commonality: 'Each new user increases the value of the platform for all existing users.', diff: 'Driven by interconnected nodes (Metcalfe-like dynamics) rather than simple time.', example: 'Developer ecosystems like software libraries gaining more contributors as adoption grows.', significance: 'Explains winner-take-most markets and high switching costs.' }
+          ],
+          applications: {
+            everyday: 'Protecting unbroken daily routines (sleep, reading, skill practice) rather than relying on sporadic sprints.',
+            business: 'Reinvesting gross profits into distribution or product improvements that lower future CAC.',
+            finance: 'Avoiding high-APR consumer debt (negative compounding) and prioritizing low-fee long-term compounding.',
+            behavior: 'Recognizing that small compromises compound into systemic drift if left uncorrected.'
+          },
+          thinkDeeper: [
+            'Where in your current week are you putting effort into a linear task when you could build a compounding asset instead?',
+            'What hidden "negative compounding" loop (debt, neglected skill, clutter, or distraction) is quietly growing if you ignore it for 12 months?'
+          ],
+          quiz: [
+            {
+              prompt: 'Why do people frequently abandon compounding habits or projects during the early stage?',
+              options: ['Because compounding works faster at the start than at the end.', 'Because exponential curves look nearly flat early on, creating a gap between linear expectations and non-linear reality.', 'Because compounding only applies to bank accounts.', 'Because early effort produces zero mathematical effect.'],
+              correctIndex: 1,
+              explanation: 'Early in an exponential curve, the base is still small so absolute gains look tiny—even though the growth rate is already working.'
+            },
+            {
+              prompt: 'How does biological exponential growth fundamentally differ from theoretical mathematical compounding?',
+              options: ['Biological systems eventually hit environmental carrying capacity, turning exponential growth into an S-curve.', 'Biological systems cannot double.', 'Mathematical compounding cannot be negative.', 'There is no difference.'],
+              correctIndex: 0,
+              explanation: 'Real-world systems face physical, market, or resource ceilings—which is why savvy analysts watch for S-curve saturation.'
+            },
+            {
+              prompt: 'Which action best applies compounding to personal knowledge management?',
+              options: ['Saving 500 unlinked quotes you never revisit.', 'Linking each new concept to 2–3 existing notes and testing recall so every note increases the usefulness of prior notes.', 'Reading headlines quickly without synthesis.', 'Deleting old notes every month.'],
+              correctIndex: 1,
+              explanation: 'Connected, actively recalled notes create a compounding lattice of mental models rather than an isolated pile of text.'
+            }
+          ],
+          furtherTopics: ['Game Theory & Nash Equilibrium', 'Feedback Loops & Homeostasis', 'Power Laws & Pareto Distributions']
+        },
+        {
+          id: 'cur_gametheory',
+          topic: 'Game Theory & Strategic Incentives',
+          primaryDiscipline: 'Economics & Decision Science',
+          sourceNote: 'General interdisciplinary foundation (von Neumann, Morgenstern & Nash frameworks; no fabricated citations)',
+          bigIdea: {
+            what: 'Game theory analyzes situations where your optimal outcome depends not just on your own choices, but on what other rational (or self-interested) actors choose at the same time.',
+            whyMatters: 'Naive plans assume the world sits still while you act. In markets, negotiations, and relationships, other players react to your moves.',
+            whyLearn: 'Seeing the payoff matrix behind people’s behavior lets you predict outcomes, avoid destructive races to the bottom, and design win-win incentives.'
+          },
+          foundations: 'Every strategic interaction has players, strategies, and payoffs. A Nash Equilibrium occurs when no player can improve their outcome by unilaterally changing strategy—even if the resulting equilibrium is worse for everyone (like the Prisoner’s Dilemma, where two competitors slash prices and both lose profit). Repeated games change everything: when players expect to interact again, reputation and conditional cooperation (like Tit-for-Tat) beat short-term defection.',
+          connections: [
+            { discipline: 'Economics', concept: 'Oligopoly & Price Competition', commonality: 'Firms choose prices anticipating competitor reactions.', diff: 'Operates under antitrust law and market demand elasticity.', example: 'Two airlines matching fare cuts until both fly unprofitable routes.', significance: 'Explains why differentiation beats pure price wars.' },
+            { discipline: 'Biology', concept: 'Evolutionary Cooperation', commonality: 'Organisms evolve strategies (hawk vs. dove, reciprocal altruism) based on survival payoffs.', diff: 'Driven by natural selection over generations rather than conscious calculation.', example: 'Cleaner fish and host fish maintaining mutual trust because repeated encounters punish cheating.', significance: 'Shows cooperation emerges naturally when interactions repeat and cheating is visible.' },
+            { discipline: 'Psychology', concept: 'Trust & Reciprocity Bias', commonality: 'Humans weigh fairness and anticipated betrayal when choosing to cooperate.', diff: 'Emotions and fairness norms often override purely selfish monetary payoffs (e.g., Ultimatum Game).', example: 'Rejecting an unfair split even when accepting would yield free money.', significance: 'Ignoring perceived fairness in negotiations destroys deals that look rational on paper.' },
+            { discipline: 'Political Science', concept: 'Credible Commitments & Deterrence', commonality: 'Threats or promises only alter behavior when other actors believe you will follow through.', diff: 'Involves multi-level coalitions and domestic audiences.', example: 'Binding treaties or public escrows that make breaking an agreement costly.', significance: 'In business and life, align incentives structurally instead of relying on verbal promises.' }
+          ],
+          applications: {
+            everyday: 'Choosing long-term partners with aligned incentives so repeated play rewards honesty.',
+            business: 'Avoiding commodity price wars by building differentiated moats.',
+            finance: 'Understanding that market prices reflect what others believe others believe (second-level thinking).',
+            behavior: 'Designing personal commitment devices that make quitting costly.'
+          },
+          thinkDeeper: [
+            'Think of a frustrating situation where everyone involved acts rationally yet the group gets a bad result—what incentive structure is causing that equilibrium?',
+            'How does turning a one-shot interaction into a repeated game change how you should negotiate?'
+          ],
+          quiz: [
+            {
+              prompt: 'What defines a Nash Equilibrium in a strategic interaction?',
+              options: ['The outcome that maximizes total happiness for everyone.', 'A state where no player can improve their own payoff by changing their strategy alone.', 'A situation where all players cooperate altruistically.', 'A game with no clear rules.'],
+              correctIndex: 1,
+              explanation: 'A Nash Equilibrium can be mutually destructive (like a price war)—it simply means unilateral deviation makes a player worse off.'
+            },
+            {
+              prompt: 'Why does cooperation become far more stable in a repeated game than in a one-shot game?',
+              options: ['Because players forget past actions.', 'Because future payoffs and reputation allow players to reward trust and punish defection.', 'Because payoffs become zero.', 'Because rules prohibit competition.'],
+              correctIndex: 1,
+              explanation: 'The "shadow of the future" makes short-term cheating unprofitable when you depend on ongoing interaction.'
+            },
+            {
+              prompt: 'How does the Ultimatum Game in behavioral economics refine classical game theory?',
+              options: ['It proves humans always accept any offer above $0.', 'It shows humans frequently reject unfair offers at personal cost, meaning fairness norms affect real-world payoffs.', 'It eliminates the concept of strategy.', 'It applies only to stock markets.'],
+              correctIndex: 1,
+              explanation: 'Real negotiators care about fairness and status, not just raw dollar payoffs.'
+            }
+          ],
+          furtherTopics: ['Asymmetric Information & Signaling', 'Feedback Loops & Homeostasis', 'Compounding & Non-Linear Accumulation']
+        },
+        {
+          id: 'cur_feedback',
+          topic: 'Feedback Loops & System Stability',
+          primaryDiscipline: 'Systems Thinking & Biology',
+          sourceNote: 'General interdisciplinary foundation (Cybernetics, physiology & control systems; no fabricated citations)',
+          bigIdea: {
+            what: 'Feedback loops occur when a system’s output circles back to regulate or amplify its own future behavior—either stabilizing it (negative/balancing feedback) or accelerating it (positive/reinforcing feedback).',
+            whyMatters: 'Trying to fix a broken system by pushing harder often fails if a balancing loop pushes back—or explodes if a reinforcing loop runs unchecked.',
+            whyLearn: 'Recognizing which loop dominates a problem tells you where the real leverage point is.'
+          },
+          foundations: 'Balancing (negative) feedback resists change and pulls a system toward a target—like a thermostat turning off heat once a room reaches 22°C. Reinforcing (positive) feedback amplifies change—like a microphone placed near a speaker producing screeching audio feedback. Time delays inside feedback loops cause oscillation and overshoot: when you adjust a shower knob with a 10-second pipe delay, you swing between freezing and scalding.',
+          connections: [
+            { discipline: 'Biology', concept: 'Homeostasis', commonality: 'Sensors detect deviation from a setpoint and trigger corrective action.', diff: 'Evolved through biochemical signaling (hormones/nerves) rather than deliberate engineering.', example: 'Insulin and glucagon keeping blood glucose within a narrow survival range.', significance: 'Explains why extreme crash diets trigger metabolic pushback.' },
+            { discipline: 'Economics', concept: 'Boom-Bust Credit Cycles', commonality: 'Reinforcing expectations amplify booms until debt limits trigger a balancing crash.', diff: 'Human psychology and time delays in policy create violent overshoots.', example: 'Rising home prices encouraging looser lending, pushing prices even higher until defaults spike.', significance: 'Warns against extrapolating recent trends linearly during booms.' },
+            { discipline: 'Neuroscience', concept: 'Dopamine Reward Loops', commonality: 'Action produces reward prediction signal that reinforces repeating the cue-routine cycle.', diff: 'Adapts dynamically to novelty and prediction error rather than fixed setpoints.', example: 'Variable-reward social feeds hijacking attention loops.', significance: 'To change behavior, redesign the cue and feedback speed—not just willpower.' },
+            { discipline: 'Business', concept: 'Customer Feedback & Iteration Speed', commonality: 'Shortening the delay between shipping and learning prevents large strategic overshoot.', diff: 'Requires deliberate measurement instrumentation.', example: 'Weekly user interviews catching churn causes before spending on ads.', significance: 'Tight feedback loops are the core engine of deliberate practice and startup survival.' }
+          ],
+          applications: {
+            everyday: 'Shortening feedback delays when learning a skill (immediate grading/recording vs. waiting months).',
+            business: 'Tracking leading indicators weekly instead of waiting for quarterly profit reports.',
+            finance: 'Setting pre-committed risk limits (balancing loop) to stop emotional revenge trading (reinforcing loop).',
+            behavior: 'Designing visible daily streaks to create a positive reinforcing loop for good habits.'
+          },
+          thinkDeeper: [
+            'Where in your life or work is a long delay between action and feedback causing you to overshoot or give up too early?',
+            'What balancing loop (guardrail) could you install to stop a bad habit before it spirals?'
+          ],
+          quiz: [
+            {
+              prompt: 'What happens when a system has a strong balancing feedback loop combined with a long time delay?',
+              options: ['Instant smooth stability.', 'Oscillation and overshoot (swinging too far past the target in both directions).', 'Permanent exponential growth.', 'Zero response to inputs.'],
+              correctIndex: 1,
+              explanation: 'Delays trick operators into over-correcting before prior adjustments take effect—causing boom-bust swings.'
+            },
+            {
+              prompt: 'In systems thinking, what does a "negative" (balancing) feedback loop actually do?',
+              options: ['It always produces bad outcomes.', 'It counteracts deviation to stabilize a system toward a target or equilibrium.', 'It amplifies change exponentially.', 'It stops all energy flow.'],
+              correctIndex: 1,
+              explanation: '"Negative" refers to mathematical sign reversal (opposing deviation), not bad quality—homeostasis and thermostats rely on it.'
+            },
+            {
+              prompt: 'Which personal study adjustment best applies feedback-loop theory?',
+              options: ['Waiting until final exams to test whether you understood Chapter 1.', 'Testing yourself immediately after each short session so misconceptions are corrected before they harden.', 'Re-reading notes passively without checking answers.', 'Studying only when motivated.'],
+              correctIndex: 1,
+              explanation: 'Immediate corrective feedback shrinks the loop delay and prevents compounding misunderstandings.'
+            }
+          ],
+          furtherTopics: ['Asymmetric Information & Signaling', 'Power Laws & Pareto Distributions', 'Compounding & Non-Linear Accumulation']
+        },
+        {
+          id: 'cur_asymmetric',
+          topic: 'Asymmetric Information & Signaling',
+          primaryDiscipline: 'Economics & Behavioral Science',
+          sourceNote: 'General interdisciplinary foundation (Akerlof adverse selection & Spence signaling frameworks; no fabricated citations)',
+          bigIdea: {
+            what: 'Asymmetric information exists whenever one side of a transaction knows far more about quality, risk, or intent than the other side.',
+            whyMatters: 'Without trustworthy signals, buyers assume the worst, low-quality options drive out high-quality ones (adverse selection), and entire markets break down.',
+            whyLearn: 'Understanding signaling helps you spot hidden traps when buying—and build credible proof when selling your skills or products.'
+          },
+          foundations: 'When buyers cannot verify quality upfront, they only pay an average price. Owners of high-quality assets refuse that low price and exit, leaving mostly low-quality "lemons" behind. To solve this, high-quality actors use costly signals (warranties, audited financials, live demos, public portfolios) that low-quality actors cannot profitably fake.',
+          connections: [
+            { discipline: 'Economics', concept: 'Adverse Selection ("Market for Lemons")', commonality: 'Hidden quality pushes good sellers out of unverified markets.', diff: 'Analyzed via market pricing equilibria and contract design.', example: 'Used car buyers discounting prices unless backed by certified inspections and warranties.', significance: 'Never buy a business, asset, or service without independent verification.' },
+            { discipline: 'Evolution', concept: 'Handicap Principle (Biological Signaling)', commonality: 'Only genuinely strong organisms can afford costly, hard-to-fake signals.', diff: 'Evolved via sexual and natural selection rather than commercial contracts.', example: 'A peacock’s massive tail signals genetic fitness precisely because weak birds cannot afford its survival cost.', significance: 'Cheap talk is ignored; costly proof builds trust.' },
+            { discipline: 'Finance', concept: 'Audited Disclosures & Moral Hazard', commonality: 'After a deal closes, hidden actions can shift risk onto the uninformed party.', diff: 'Managed via covenants, collateral, and regulatory filings (10-K/S-1).', example: 'Lenders requiring audited financial statements and skin-in-the-game equity before issuing loans.', significance: 'Always ask: does the person pitching me share the downside if they are wrong?' },
+            { discipline: 'Business', concept: 'Risk Reversal & Proof of Work', commonality: 'Reducing buyer uncertainty directly increases conversion and pricing power.', diff: 'Executed through product trials, money-back guarantees, and public case studies.', example: 'Offering a live interactive preview or free tier instead of vague marketing claims.', significance: 'Showing verifiable proof beats claiming you are the best.' }
+          ],
+          applications: {
+            everyday: 'Evaluating advice by checking whether the advisor has verifiable skin in the game.',
+            business: 'Using live demos, transparent metrics, and guarantees to overcome buyer skepticism.',
+            finance: 'Reading primary financial filings rather than relying on promotional summaries.',
+            behavior: 'Demonstrating competence through visible shipped projects rather than empty credentials.'
+          },
+          thinkDeeper: [
+            'In your career or a project you want to launch, what hard-to-fake "costly signal" would prove your quality in 30 seconds?',
+            'Where are you currently the less-informed party in a decision, and how can you verify the truth before committing?'
+          ],
+          quiz: [
+            {
+              prompt: 'What makes a signal credible in an environment with asymmetric information?',
+              options: ['It is cheap and easy for anyone to copy.', 'It is costly or difficult for low-quality actors to fake, making it reliable proof of quality.', 'It relies on bold adjectives.', 'It hides underlying data.'],
+              correctIndex: 1,
+              explanation: 'If a signal is free to fake, low-quality actors will copy it immediately and destroy its informational value.'
+            },
+            {
+              prompt: 'Why can asymmetric information cause high-quality sellers to leave a market?',
+              options: ['Because buyers cannot distinguish quality and only offer an average price below what high-quality goods are worth.', 'Because high-quality goods are illegal.', 'Because buyers prefer paying more.', 'Because supply is infinite.'],
+              correctIndex: 0,
+              explanation: 'This is adverse selection: when buyers price for average risk, quality sellers exit, dragging average quality down further.'
+            },
+            {
+              prompt: 'Which move best reduces asymmetric information when acquiring a small business?',
+              options: ['Trusting the seller’s verbal revenue estimate.', 'Auditing bank statements, tax returns, and structuring seller financing tied to post-close retention.', 'Paying 100% cash immediately to close faster.', 'Skipping customer concentration checks.'],
+              correctIndex: 1,
+              explanation: 'Independent records verify past facts, and seller financing aligns incentives so the seller shares downside risk.'
+            }
+          ],
+          furtherTopics: ['Game Theory & Strategic Incentives', 'Power Laws & Pareto Distributions', 'Feedback Loops & System Stability']
+        }
+      ];
+
+      let sb2ActiveLesson = null;
+      let sb2Loading = false;
+
+      function ensureSb2State() {
+        if (!state.sb2) state.sb2 = { studiedTopics: [], notInterested: [], unfinishedLesson: null, assessments: {}, revisionQueue: [], reviewsCompleted: 0 };
+        if (!Array.isArray(state.sb2.studiedTopics)) state.sb2.studiedTopics = [];
+        if (!Array.isArray(state.sb2.notInterested)) state.sb2.notInterested = [];
+        if (!state.sb2.assessments) state.sb2.assessments = {};
+        if (!Array.isArray(state.sb2.revisionQueue)) state.sb2.revisionQueue = [];
+        if (typeof state.sb2.reviewsCompleted !== 'number') state.sb2.reviewsCompleted = 0;
+        if (!sb2ActiveLesson && state.sb2.unfinishedLesson) sb2ActiveLesson = state.sb2.unfinishedLesson;
+      }
+
+      function addDaysISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function updateSb2Progression() {
+        ensureSb2State();
+        const assessed = Object.values(state.sb2.assessments);
+        const correct = assessed.filter(a => a.correct).length;
+        const quizPct = assessed.length ? Math.round((correct / assessed.length) * 100) : 0;
+        const revScore = Math.min(100, state.sb2.reviewsCompleted * 20);
+        const mastery = assessed.length ? Math.round((quizPct * 0.7) + (revScore * 0.3)) : 0;
+
+        const today = todayISO();
+        const dueCount = state.sb2.revisionQueue.filter(r => r.nextReviewDate <= today).length;
+
+        document.getElementById('sb2-mastery-pct').textContent = mastery + '%';
+        document.getElementById('sb2-stat-lessons').textContent = state.sb2.studiedTopics.length;
+        document.getElementById('sb2-stat-quiz').textContent = assessed.length ? quizPct + '%' : '—';
+        document.getElementById('sb2-stat-saved').textContent = state.notes.length;
+        document.getElementById('sb2-stat-revision').textContent = dueCount;
+
+        // Render Spaced Repetition Banner if items due
+        const revBanner = document.getElementById('sb2-revision-banner');
+        const revList = document.getElementById('sb2-revision-list');
+        const dueItems = state.sb2.revisionQueue.filter(r => r.nextReviewDate <= today);
+        if (dueItems.length) {
+          revBanner.classList.remove('hidden');
+          revList.innerHTML = dueItems.map(r => `
+            <div class="p-3 rounded-xl bg-obsidian-950/85 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="text-xs">
+                <div class="font-semibold text-white">${escapeHtml(r.topic)}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(r.summary)}</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-sb2-rev-done="${r.id}|good" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-400/30 text-[11px] font-medium">Recalled (Next: ${Math.min(30, r.intervalDays * 2)}d)</button>
+                <button type="button" data-sb2-rev-done="${r.id}|again" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/30 text-[11px] font-medium">Review Tomorrow</button>
+              </div>
+            </div>
+          `).join('');
+        } else {
+          revBanner.classList.add('hidden');
+        }
+      }
+
+      function pickLocalFallbackLesson(mode, requestedTopic) {
+        ensureSb2State();
+        const studiedSet = new Set(state.sb2.studiedTopics.map(x => x.topic.toLowerCase()));
+        const blockedSet = new Set(state.sb2.notInterested.map(x => x.toLowerCase()));
+
+        if (requestedTopic) {
+          const exact = SB2_CURATED_LESSONS.find(l => l.topic.toLowerCase().includes(requestedTopic.toLowerCase()));
+          if (exact) return { ...exact, mode, generatedBy: 'Curated Interdisciplinary Foundation' };
+        }
+        const unseen = SB2_CURATED_LESSONS.filter(l => !studiedSet.has(l.topic.toLowerCase()) && !blockedSet.has(l.topic.toLowerCase()));
+        const pool = unseen.length ? unseen : SB2_CURATED_LESSONS.filter(l => !blockedSet.has(l.topic.toLowerCase()));
+        const pick = (pool.length ? pool : SB2_CURATED_LESSONS)[Math.floor(Math.random() * (pool.length || SB2_CURATED_LESSONS.length))];
+        return { ...pick, mode, generatedBy: 'Curated Interdisciplinary Foundation' };
+      }
+
+      async function generateSb2Lesson(mode, customTopic) {
+        ensureSb2State();
+        if (mode === 'continue' && state.sb2.unfinishedLesson) {
+          sb2ActiveLesson = state.sb2.unfinishedLesson;
+          renderSb2ActiveLesson();
+          showToast('Resumed your unfinished lesson');
+          return;
+        }
+        if (sb2Loading) return;
+        sb2Loading = true;
+        const container = document.getElementById('sb2-lesson-container');
+        container.innerHTML = `
+          <div class="gold-card rounded-2xl p-8 text-center space-y-2.5">
+            <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 animate-pulse mx-auto">
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+            </div>
+            <div class="text-sm font-semibold text-gold-200">Discovering Interdisciplinary Lesson...</div>
+            <p class="text-xs text-slate-400">Analyzing your saved notes, studied history, and cross-disciplinary links.</p>
+          </div>
+        `;
+        lucide.createIcons();
+
+        const studiedTitles = state.sb2.studiedTopics.map(t => t.topic).slice(0, 12);
+        const savedNotes = state.notes.map(n => n.title).slice(0, 12);
+        const ignored = state.sb2.notInterested.slice(0, 10);
+
+        let lesson = null;
+        if (state.aiConfig.apiKey && state.aiConfig.provider !== 'local') {
+          const modeInstructions = {
+            today: 'Independently select ONE intellectually valuable, non-repetitive central concept across any of the 19 disciplines that expands the user’s mental models.',
+            explore: 'Select an unexpected, high-leverage concept completely outside the user’s recent studied topics.',
+            'deep-dive': 'Pick one of the user’s existing saved notes or previously studied topics and teach an advanced, second-order deep dive on it.',
+            connect: 'Analyze the user’s saved notes (' + savedNotes.join(', ') + ') and design a synthesis lesson revealing the deep hidden principle connecting 2–3 of them across disciplines.',
+            surprise: 'Choose a fascinating, intellectually rigorous concept from any discipline (Physics, Evolution, Neuroscience, Game Theory, History, Philosophy, Statistics, etc.).',
+            continue: 'Select the next logical concept building on the user’s most recent studied topics.'
+          };
+
+          const sysPrompt = `You are a world-class interdisciplinary research professor inside APEX OS.
+CRITICAL ACCURACY RULES:
+- Never fabricate studies, statistics, historical quotes, or fake URLs.
+- Distinguish established principles from hypotheses.
+- Return ONLY valid raw JSON (no markdown code fences) with this exact schema:
+{
+  "topic": "string",
+  "primaryDiscipline": "string",
+  "sourceNote": "string (reputable textbook/academic framework name or 'General established concept — verify primary sources for specific statistics')",
+  "bigIdea": { "what": "string", "whyMatters": "string", "whyLearn": "string" },
+  "foundations": "string (clear, accurate fundamentals for an intelligent beginner)",
+  "connections": [
+    { "discipline": "string", "concept": "string", "commonality": "string", "diff": "string", "example": "string", "significance": "string" }
+  ],
+  "applications": { "everyday": "string", "business": "string", "finance": "string", "behavior": "string" },
+  "thinkDeeper": ["question 1", "question 2"],
+  "quiz": [
+    { "prompt": "string", "options": ["A","B","C","D"], "correctIndex": 0, "explanation": "string" }
+  ],
+  "furtherTopics": ["topic 1", "topic 2", "topic 3"]
+}
+Provide 3–4 meaningful cross-disciplinary connections and 3 sharp assessment questions.`;
+
+          const userPrompt = (customTopic ? 'Teach an interdisciplinary lesson on: "' + customTopic + '". ' : (modeInstructions[mode] || modeInstructions.today)) +
+            ' User saved notes: [' + savedNotes.join(', ') + ']. Already studied (avoid repeating intro): [' + studiedTitles.join(', ') + ']. Not interested (NEVER pick): [' + ignored.join(', ') + '].';
+
+          const raw = await callFreeAI(sysPrompt, userPrompt);
+          if (raw) {
+            try {
+              const cleaned = raw.replace(/```json|```/g, '').trim();
+              const parsed = JSON.parse(cleaned);
+              if (parsed.topic && parsed.bigIdea && Array.isArray(parsed.connections) && Array.isArray(parsed.quiz)) {
+                lesson = {
+                  id: 'ai_' + Date.now(),
+                  mode,
+                  generatedBy: state.aiConfig.provider.toUpperCase() + ' Live AI Discovery',
+                  ...parsed
+                };
+              }
+            } catch (err) {
+              showToast('AI returned non-JSON format — loaded curated interdisciplinary lesson instead.', 'error');
+            }
+          }
+        }
+
+        if (!lesson) {
+          lesson = pickLocalFallbackLesson(mode, customTopic);
+          if (!state.aiConfig.apiKey || state.aiConfig.provider === 'local') {
+            showToast('Loaded curated interdisciplinary lesson. Add a free Gemini/Groq key in API & Backup for infinite live AI topics.');
+          }
+        }
+
+        sb2ActiveLesson = lesson;
+        state.sb2.unfinishedLesson = lesson;
+        saveState();
+        sb2Loading = false;
+        renderSb2ActiveLesson();
+      }
+
+      function renderSb2ActiveLesson() {
+        updateSb2Progression();
+        const container = document.getElementById('sb2-lesson-container');
+        if (!sb2ActiveLesson) {
+          container.innerHTML = `
+            <div class="gold-card rounded-2xl p-6 text-center space-y-2">
+              <div class="text-sm font-semibold text-white">Ready for Today's Discovery</div>
+              <p class="text-xs text-slate-400 max-w-md mx-auto">Click <strong>Generate Today's Lesson</strong> above to receive a complete 7-part interdisciplinary lesson connecting Economics, Biology, Psychology, Systems Thinking, Finance, and more.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const L = sb2ActiveLesson;
+        container.innerHTML = `
+          <div class="gold-card rounded-2xl p-5 sm:p-6 space-y-5 border-gold-400/30">
+            <!-- Lesson Header -->
+            <div class="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-white/10">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-gold-400/15 text-gold-300 border border-gold-400/30">${escapeHtml(L.primaryDiscipline)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-mono bg-white/5 text-slate-400">${escapeHtml(L.generatedBy || 'Discovery Engine')}</span>
+                </div>
+                <h3 class="text-lg sm:text-xl font-bold text-white">${escapeHtml(L.topic)}</h3>
+                <div class="text-[11px] text-slate-400 mt-1">Source Context: ${escapeHtml(L.sourceNote || 'General interdisciplinary explanation')}</div>
+              </div>
+            </div>
+
+            <!-- A. The Big Idea -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-300">A. The Big Idea</div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-obsidian-950/85 border border-white/5"><div class="text-gold-200 font-semibold mb-1">What It Is</div><p class="text-slate-300 leading-relaxed">${escapeHtml(L.bigIdea.what)}</p></div>
+                <div class="p-3 rounded-xl bg-obsidian-950/85 border border-white/5"><div class="text-gold-200 font-semibold mb-1">Why It Matters</div><p class="text-slate-300 leading-relaxed">${escapeHtml(L.bigIdea.whyMatters)}</p></div>
+                <div class="p-3 rounded-xl bg-obsidian-950/85 border border-white/5"><div class="text-gold-200 font-semibold mb-1">Why You Should Know It</div><p class="text-slate-300 leading-relaxed">${escapeHtml(L.bigIdea.whyLearn)}</p></div>
+              </div>
+            </div>
+
+            <!-- B. The Foundations -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-300">B. The Foundations</div>
+              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed p-3.5 rounded-xl bg-obsidian-950/70 border border-white/5">${escapeHtml(L.foundations)}</p>
+            </div>
+
+            <!-- C. Cross-Disciplinary Connections -->
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-300">C. Cross-Disciplinary Connections</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                ${(L.connections || []).map((c, idx) => `
+                  <div class="p-3.5 rounded-xl bg-obsidian-950/85 border border-gold-400/20 space-y-1.5 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-gold-200">${escapeHtml(c.discipline)} · ${escapeHtml(c.concept)}</span>
+                      <button type="button" data-sb2-save-concept="${idx}" class="px-2 py-0.5 rounded bg-gold-400/15 hover:bg-gold-400/25 text-gold-300 text-[10px] font-medium">Save Concept</button>
+                    </div>
+                    <div class="text-slate-300"><span class="text-slate-400 font-semibold">Commonality:</span> ${escapeHtml(c.commonality)}</div>
+                    <div class="text-slate-300"><span class="text-slate-400 font-semibold">Mechanism Difference:</span> ${escapeHtml(c.diff)}</div>
+                    <div class="text-slate-300"><span class="text-emerald-300 font-semibold">Example:</span> ${escapeHtml(c.example)}</div>
+                    <div class="text-slate-300"><span class="text-gold-300 font-semibold">Why It’s Useful:</span> ${escapeHtml(c.significance)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- D. Real-World Applications -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-300">D. Real-World Applications</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5"><span class="text-gold-200 font-semibold">Everyday Life:</span> <span class="text-slate-300">${escapeHtml(L.applications?.everyday || '')}</span></div>
+                <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5"><span class="text-gold-200 font-semibold">Business:</span> <span class="text-slate-300">${escapeHtml(L.applications?.business || '')}</span></div>
+                <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5"><span class="text-gold-200 font-semibold">Financial Decisions:</span> <span class="text-slate-300">${escapeHtml(L.applications?.finance || '')}</span></div>
+                <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5"><span class="text-gold-200 font-semibold">Human Behavior:</span> <span class="text-slate-300">${escapeHtml(L.applications?.behavior || '')}</span></div>
+              </div>
+            </div>
+
+            <!-- E. Think Deeper -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-300">E. Think Deeper (Independent Reflection — No Spoilers)</div>
+              <ul class="list-disc pl-5 space-y-1.5 text-xs text-slate-200">
+                ${(L.thinkDeeper || []).map(q => `<li>${escapeHtml(q)}</li>`).join('')}
+              </ul>
+              <textarea id="sb2-personal-notes" rows="2" placeholder="Write your own reflection or insight (preserved if you choose to save this lesson)..." class="w-full bg-obsidian-950 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl p-3 text-xs text-white placeholder-slate-500 mt-2"></textarea>
+            </div>
+
+            <!-- F. Knowledge Assessment -->
+            <div class="space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-300">F. Knowledge Assessment (Counts Toward Mastery)</div>
+              <div class="space-y-3">
+                ${(L.quiz || []).map((q, qIdx) => `
+                  <div class="p-3.5 rounded-xl bg-obsidian-950/85 border border-white/10 space-y-2">
+                    <p class="text-xs sm:text-sm font-medium text-white">${qIdx + 1}. ${escapeHtml(q.prompt)}</p>
+                    <div class="grid grid-cols-1 gap-1.5">
+                      ${(q.options || []).map((opt, oIdx) => `
+                        <button type="button" data-sb2-quiz="${qIdx}|${oIdx}" class="text-left px-3 py-2 rounded-lg bg-obsidian-900 border border-white/10 hover:border-gold-400/45 text-xs text-slate-200 transition-all">
+                          <span class="font-mono text-gold-300 mr-2">${String.fromCharCode(65 + oIdx)}.</span>${escapeHtml(opt)}
+                        </button>
+                      `).join('')}
+                    </div>
+                    <div id="sb2-qfb-${qIdx}" class="hidden text-xs p-2.5 rounded-lg border"></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- G. Further Exploration -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-gold-300">G. Further Exploration</div>
+              <div class="flex flex-wrap gap-2">
+                ${(L.furtherTopics || []).map(ft => `<button type="button" data-sb2-explore-topic="${escapeHtml(ft)}" class="px-3 py-1.5 rounded-xl bg-obsidian-900 hover:bg-gold-400/20 text-gold-200 border border-gold-400/25 text-xs transition-all">Explore: ${escapeHtml(ft)} →</button>`).join('')}
+              </div>
+            </div>
+
+            <!-- Selective Knowledge Preservation Bar -->
+            <div class="pt-4 border-t border-gold-400/20 space-y-2.5">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Selective Knowledge Preservation — You Decide What Stays</div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="sb2-act-save-all" class="px-3.5 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-bold text-xs transition-all">SAVE TO SECOND BRAIN</button>
+                <button type="button" id="sb2-act-revision" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-400/35 font-semibold text-xs transition-all">ADD TO REVISION</button>
+                <button type="button" id="sb2-act-explore" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30 font-semibold text-xs transition-all">EXPLORE FURTHER</button>
+                <button type="button" id="sb2-act-not-int" class="px-3.5 py-2 rounded-xl bg-obsidian-900 hover:bg-rose-500/15 text-slate-300 hover:text-rose-300 border border-white/10 text-xs font-medium transition-all">NOT INTERESTED</button>
+                <button type="button" id="sb2-act-discard" class="px-3.5 py-2 rounded-xl bg-obsidian-900 hover:bg-white/5 text-slate-400 border border-white/10 text-xs font-medium transition-all">DISCARD LESSON</button>
+              </div>
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+
+      function renderSb2ConnectionsPane() {
+        const grid = document.getElementById('sb2-connections-grid');
+        const { edges } = buildGraphData();
+        const existing = new Set(edges.map(e => [e.source, e.target].sort().join('::')));
+        const stop = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'when', 'your', 'than', 'only', 'have', 'will', 'what', 'they', 'their', 'about', 'other', 'which']);
+        const tok = n => new Set(((n.title + ' ' + n.body + ' ' + (n.tags || []).join(' ')).toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !stop.has(w)));
+
+        const pairs = [];
+        for (let i = 0; i < state.notes.length; i++) {
+          for (let j = i + 1; j < state.notes.length; j++) {
+            const a = state.notes[i], b = state.notes[j];
+            if (existing.has([a.id, b.id].sort().join('::'))) continue;
+            const shared = [...tok(a)].filter(w => tok(b).has(w));
+            const diff = !(a.tags || []).some(t => (b.tags || []).includes(t));
+            pairs.push({
+              a, b, score: shared.length + (diff ? 1.5 : 0),
+              reason: shared.length
+                ? 'Both explore ' + shared.slice(0, 3).join(', ') + ' across ' + ((a.tags || ['general'])[0]) + ' & ' + ((b.tags || ['general'])[0]) + '.'
+                : 'Cross-disciplinary bridge between #' + ((a.tags || ['general'])[0]) + ' and #' + ((b.tags || ['general'])[0]) + '.'
+            });
+          }
+        }
+        pairs.sort((x, y) => y.score - x.score);
+
+        if (!pairs.length) {
+          grid.innerHTML = '<div class="text-xs text-slate-400 md:col-span-2 p-4 rounded-xl bg-obsidian-950/70 border border-white/5">Your saved notes are already tightly linked! Generate and save new lessons from different disciplines to discover fresh bridges.</div>';
+          return;
+        }
+        grid.innerHTML = pairs.slice(0, 6).map(p => `
+          <div class="p-4 rounded-xl bg-obsidian-950/85 border border-white/10 space-y-2.5">
+            <div class="text-xs font-semibold text-white">
+              <span>${escapeHtml(p.a.title)}</span>
+              <span class="text-gold-400 mx-1.5">↔</span>
+              <span>${escapeHtml(p.b.title)}</span>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(p.reason)}</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button type="button" data-sb2-link-pair="${p.a.id}|${p.b.id}" class="px-2.5 py-1 rounded-lg bg-gold-400/20 hover:bg-gold-400/30 text-gold-200 border border-gold-400/35 text-[11px] font-medium">Save Link</button>
+              <button type="button" data-sb2-explore-pair="${escapeHtml(p.a.title + ' and ' + p.b.title)}" class="px-2.5 py-1 rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-white/10 text-[11px]">Explore Connection</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
       function renderSecondBrain() {
         updateGlobalIndicators();
+        updateSb2Progression();
+
         const searchVal = (document.getElementById('sb-search').value || '').toLowerCase().trim();
         const allTags = new Set();
         state.notes.forEach(n => (n.tags || []).forEach(t => allTags.add(t)));
@@ -1630,19 +2475,19 @@
           document.getElementById('note-backlinks').innerHTML = chips.length ? '<span class="text-slate-500 mr-1">Connected:</span>' + chips.join('') : '<span class="text-slate-500">No [[links]] yet — reference another note title to connect.</span>';
         }
 
-        if (sbMode === 'graph') {
-          document.getElementById('sb-notes-pane').classList.add('hidden');
-          document.getElementById('sb-graph-pane').classList.remove('hidden');
-          document.getElementById('sb-tab-graph').className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-all';
-          document.getElementById('sb-tab-notes').className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all';
-          startFullGraph();
-        } else {
-          document.getElementById('sb-graph-pane').classList.add('hidden');
-          document.getElementById('sb-notes-pane').classList.remove('hidden');
-          document.getElementById('sb-tab-notes').className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-all';
-          document.getElementById('sb-tab-graph').className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all';
-          if (fullGraphRAF) cancelAnimationFrame(fullGraphRAF);
-        }
+        // Switch 4 panes cleanly
+        const panes = { discovery: 'sb-discovery-pane', connections: 'sb-connections-pane', notes: 'sb-notes-pane', graph: 'sb-graph-pane' };
+        const tabBtns = { discovery: 'sb-tab-discovery', connections: 'sb-tab-connections', notes: 'sb-tab-notes', graph: 'sb-tab-graph' };
+        Object.keys(panes).forEach(k => {
+          document.getElementById(panes[k]).classList.toggle('hidden', sbMode !== k);
+          document.getElementById(tabBtns[k]).className = 'px-3 py-1.5 rounded-xl text-xs transition-all ' + (sbMode === k ? 'font-semibold bg-gold-400 text-obsidian-950' : 'font-medium bg-obsidian-900 text-slate-300 border border-white/10 hover:text-white');
+        });
+
+        if (sbMode === 'graph') startFullGraph();
+        else if (fullGraphRAF) cancelAnimationFrame(fullGraphRAF);
+
+        if (sbMode === 'discovery') renderSb2ActiveLesson();
+        if (sbMode === 'connections') renderSb2ConnectionsPane();
         lucide.createIcons();
       }
 
@@ -2041,27 +2886,795 @@
         lucide.createIcons();
       }
 
-      // ==================== BUSINESS LAB ====================
+      // ==================== BUSINESS LAB (5-ENVIRONMENT EDUCATION & SIMULATION ENGINE) ====================
+      const BIZ_CASE_STUDIES = [
+        {
+          id: 'costco',
+          name: 'Costco Wholesale',
+          badge: 'Verified Winner · Membership Scale',
+          period: 'FY2025 (Ended Aug 31, 2025)',
+          sourceTitle: 'Costco FY2025 Annual Report (SEC.gov)',
+          sourceUrl: 'https://www.sec.gov/Archives/edgar/data/909832/000090983225000157/costannualreport2025.pdf',
+          verifiedFacts: [
+            { label: 'Total Revenue', val: '$275.2B ($269.9B net sales + $5.3B fees)' },
+            { label: 'Net Income', val: '$8.1B (+10% YoY)' },
+            { label: 'Gross Margin', val: '11.12% (merchandise sold near cost)' },
+            { label: 'Membership Base', val: '145M+ cardholders · 90% global renewal' },
+            { label: 'Warehouse Footprint', val: '914 locations worldwide (+24 net new)' }
+          ],
+          analysis: {
+            model: 'Two-part tariff: sell high-turnover essentials at razor-thin ~11% merchandise margins while collecting high-margin recurring annual membership fees ($5.3B).',
+            revenue: 'Membership fees represent under 2% of total revenue yet account for roughly 65% of total net income—turning member loyalty into the profit engine.',
+            moat: 'Scale Economies Shared: limited SKU count (~4,000 items vs. 30,000+ at supermarkets) gives massive supplier negotiating power, which Costco passes back as lower prices.',
+            acquisition: 'Word-of-mouth value reputation, Kirkland Signature private label, and low-price loss leaders (food court/fuel) drive organic signups with minimal ad spend.',
+            risk: 'Assumption / Watchpoint: Heavy dependence on renewal rates (90% global, 92.3% US/Canada) and disciplined SKU curation; e-commerce shifts carry higher fulfillment costs.'
+          },
+          questions: [
+            {
+              id: 'case_costco_1',
+              topic: 'Case Studies · Costco',
+              prompt: 'In FY2025, Costco earned $269.9B in net sales at an 11.12% gross margin and $5.3B in membership fees, generating $8.1B in net income. What makes this business model structurally resilient?',
+              options: [
+                'High markup on luxury items funds the warehouses.',
+                'Recurring membership fees supply the bulk of net profit while near-cost merchandise locks in a 90% renewal rate.',
+                'Heavy paid social-media advertising drives impulse purchases.',
+                'Zero fixed overhead allows profitable operation at any volume.'
+              ],
+              correctIndex: 1,
+              explanation: 'Costco caps merchandise markups to create undeniable customer value, which drives a 90% renewal rate on $5.3B of nearly pure-margin membership fees.'
+            },
+            {
+              id: 'case_costco_2',
+              topic: 'Case Studies · Costco',
+              prompt: 'Why does Costco intentionally limit its SKU count instead of stocking 30,000+ product varieties like a traditional supermarket?',
+              options: [
+                'To concentrate buying volume per SKU for stronger supplier discounts and faster inventory turnover.',
+                'Because warehouse shelves cannot physically hold more varieties.',
+                'To charge higher prices due to scarcity.',
+                'To avoid selling private-label goods.'
+              ],
+              correctIndex: 0,
+              explanation: 'Concentrating demand into fewer SKUs maximizes bulk purchasing leverage, reduces spoilage/handling complexity, and accelerates inventory turns.'
+            }
+          ]
+        },
+        {
+          id: 'nvidia',
+          name: 'NVIDIA Corporation',
+          badge: 'Verified Winner · Platform Moat',
+          period: 'FY2025 Form 10-K',
+          sourceTitle: 'NVIDIA FY2025 Form 10-K Filing',
+          sourceUrl: 'https://s201.q4cdn.com/141608511/files/doc_financials/2025/q4/177440d5-3b32-4185-8cc8-95500a9dc783.pdf',
+          verifiedFacts: [
+            { label: 'Total Revenue', val: '$130.5B (+114% YoY)' },
+            { label: 'Data Center Revenue', val: '$115.2B (+142% YoY, ~88% of total)' },
+            { label: 'Gross Margin', val: '75.0% (software-like hardware margin)' },
+            { label: 'Net Income', val: '$72.9B (+145% YoY, ~56% net margin)' },
+            { label: 'Cumulative R&D', val: '$58.2B+ invested since inception' }
+          ],
+          analysis: {
+            model: 'Full-stack accelerated computing platform: fabless chip architecture (Hopper/Blackwell) paired with proprietary CUDA software libraries and networking.',
+            revenue: 'Data Center infrastructure ($115.2B) dominates revenue; high switching costs let NVIDIA capture 75% gross margins even on physical silicon.',
+            moat: 'Developer Ecosystem Lock-In: CUDA supports 4,400+ applications and powers over 75% of global supercomputers—making hardware rivals struggle to displace existing codebases.',
+            acquisition: 'Enterprise hyperscaler partnerships (cloud providers) + free developer SDKs create bottom-up developer demand that pulls top-down enterprise capex.',
+            risk: 'Assumption / Watchpoint: Extreme revenue concentration in top hyperscale buyers (~88% Data Center), custom ASIC competition, and geopolitical export controls.'
+          },
+          questions: [
+            {
+              id: 'case_nvda_1',
+              topic: 'Case Studies · NVIDIA',
+              prompt: 'How does NVIDIA sustain a 75.0% gross margin—far above typical semiconductor manufacturers—in FY2025?',
+              options: [
+                'By owning its own low-cost semiconductor factories.',
+                'By pairing proprietary GPUs with the CUDA software ecosystem (4,400+ apps), creating high switching costs.',
+                'By cutting R&D spending to near zero.',
+                'By selling exclusively to individual retail gamers.'
+              ],
+              correctIndex: 1,
+              explanation: 'Hardware alone eventually commoditizes. NVIDIA’s $58.2B+ R&D investment built CUDA into the default developer standard, giving it software-like pricing power.'
+            },
+            {
+              id: 'case_nvda_2',
+              topic: 'Case Studies · NVIDIA',
+              prompt: 'With Data Center representing $115.2B of $130.5B total FY2025 revenue, what is the biggest strategic risk a financial analyst should model?',
+              options: [
+                'Zero demand for gaming graphics cards.',
+                'Customer and segment concentration—if hyperscaler AI capex slows or shifts to in-house chips, revenue is highly exposed.',
+                'Inability to fund R&D due to lack of cash.',
+                'Too many retail store leases.'
+              ],
+              correctIndex: 1,
+              explanation: 'When ~88% of revenue comes from one cyclical capex segment dominated by a handful of cloud giants, concentration risk is the primary stress-test variable.'
+            }
+          ]
+        },
+        {
+          id: 'wework',
+          name: 'WeWork (The We Company)',
+          badge: 'Verified Failure · Asset-Liability Mismatch',
+          period: '2019 S-1 → Nov 2023 Chapter 11',
+          sourceTitle: 'WeWork 2019 SEC Form S-1 Analysis (Accession 0001193125-19-220499)',
+          sourceUrl: 'https://www.crowdfundedwealth.com/articles/wework-s-1-adam-neumann-what-the-filing-showed',
+          verifiedFacts: [
+            { label: '2018 Revenue vs. Loss', val: '$1,821.8M revenue vs. -$1,927.4M net loss' },
+            { label: '1H 2019 Performance', val: '$1,535.4M revenue vs. -$904.7M net loss' },
+            { label: 'Lease Commitments', val: '$33.95B non-cancelable (+ $13.1B signed)' },
+            { label: 'IPO Outcome', val: 'Withdrew S-1 after 47 days (Sep 30, 2019)' },
+            { label: 'Bankruptcy Filing', val: 'Chapter 11 on Nov 6, 2023 ($18.65B debt)' }
+          ],
+          analysis: {
+            model: 'Real estate subleasing arbitrage dressed up as a tech company: signed 10–15 year fixed commercial leases and resold flexible month-to-month coworking desks.',
+            revenue: 'Rapid top-line growth ($436M in 2016 to $1.82B in 2018) masked deeply negative unit economics—losses scaled almost 1-for-1 with revenue.',
+            moat: 'No true moat: high capital intensity, zero network effect, and easily copied office design. Brand hype could not offset fixed rent obligations.',
+            acquisition: 'Heavy discounts, broker commissions, and rapid geographic expansion inflated vanity growth while burning billions in private venture capital.',
+            risk: 'Root Cause of Failure: Classic duration mismatch (long-term fixed liabilities vs. short-term cancellable revenue) compounded by governance conflicts and bespoke "Community Adjusted EBITDA" metrics.'
+          },
+          questions: [
+            {
+              id: 'case_wework_1',
+              topic: 'Case Studies · WeWork Failure',
+              prompt: 'What structural balance-sheet flaw made WeWork fatally fragile when office demand dropped?',
+              options: [
+                'It had no revenue growth between 2016 and 2018.',
+                'Duration mismatch: ~$47B in long-term non-cancelable lease liabilities backed only by short-term cancellable tenant memberships.',
+                'It charged members annual multi-year upfront fees.',
+                'It spent too little on office renovations.'
+              ],
+              correctIndex: 1,
+              explanation: 'Borrowing long-term fixed obligations while collecting short-term cancellable revenue works only in a boom; in any downturn, rent stays fixed while revenue vanishes.'
+            },
+            {
+              id: 'case_wework_2',
+              topic: 'Case Studies · WeWork Failure',
+              prompt: 'Why did public market analysts reject WeWork’s custom "Community Adjusted EBITDA" metric in the 2019 S-1?',
+              options: [
+                'It excluded core recurring operating costs (marketing, admin, development) required to actually run the business.',
+                'It was calculated in euros instead of US dollars.',
+                'It overstated tax expenses.',
+                'It included too much depreciation.'
+              ],
+              correctIndex: 0,
+              explanation: 'When a company invents a bespoke metric that strips out real operating expenses, analysts reconstruct GAAP profitability—revealing a $1.93B net loss on $1.82B revenue.'
+            }
+          ]
+        }
+      ];
+
+      const BIZ_FIN_QUIZZES = [
+        {
+          id: 'fin_q1', topic: 'Financial Intelligence · Margins',
+          prompt: 'Using Apex Manufacturing Co. (Illustrative Training Statement: Revenue $1,200,000, COGS $720,000, OpEx $300,000, Interest & Tax $60,000), what is the Gross Margin %?',
+          options: ['60.0%', '40.0%', '15.0%', '10.0%'],
+          correctIndex: 1,
+          explanation: 'Gross Profit = $1,200,000 - $720,000 = $480,000. Gross Margin = $480,000 / $1,200,000 = 40.0%.'
+        },
+        {
+          id: 'fin_q2', topic: 'Financial Intelligence · Operating Margin',
+          prompt: 'With Gross Profit of $480,000 and Operating Expenses of $300,000 on $1,200,000 Revenue, what is Apex Manufacturing’s Operating Margin?',
+          options: ['40.0%', '25.0%', '15.0%', '10.0%'],
+          correctIndex: 2,
+          explanation: 'Operating Income (EBIT) = $480,000 - $300,000 = $180,000. Operating Margin = $180,000 / $1,200,000 = 15.0%.'
+        },
+        {
+          id: 'fin_q3', topic: 'Financial Intelligence · Liquidity',
+          prompt: 'Balance Sheet check: Current Assets = $360,000 and Current Liabilities = $180,000. What is the Current Ratio, and what does it signal?',
+          options: [
+            '0.5x — immediate liquidity crisis.',
+            '2.0x — healthy short-term liquidity ($2 of current assets per $1 of short-term obligations).',
+            '1.0x — zero working capital cushion.',
+            '3.0x — excessive debt burden.'
+          ],
+          correctIndex: 1,
+          explanation: 'Current Ratio = Current Assets / Current Liabilities = $360,000 / $180,000 = 2.0x, indicating comfortable near-term solvency.'
+        },
+        {
+          id: 'fin_q4', topic: 'Financial Intelligence · Solvency',
+          prompt: 'Total Debt is $240,000 and Total Shareholders’ Equity is $480,000. What is the Debt-to-Equity (D/E) ratio?',
+          options: ['2.0x (high leverage)', '1.0x (equal debt and equity)', '0.5x (conservative leverage)', '0.25x'],
+          correctIndex: 2,
+          explanation: 'Debt-to-Equity = $240,000 / $480,000 = 0.5x. Equity is twice total debt, signaling conservative financial leverage.'
+        },
+        {
+          id: 'fin_q5', topic: 'Financial Intelligence · Free Cash Flow',
+          prompt: 'Operating Cash Flow is $165,000 and Capital Expenditures (CapEx) are $45,000. What is Free Cash Flow (FCF)?',
+          options: ['$210,000', '$165,000', '$120,000', '$45,000'],
+          correctIndex: 2,
+          explanation: 'Free Cash Flow = Operating Cash Flow ($165,000) - CapEx ($45,000) = $120,000. FCF is the true cash available to reinvest, pay debt, or distribute.'
+        }
+      ];
+
+      const BIZ_BUILDER_MODULES = [
+        {
+          id: 'b_opp', title: '1. Finding Opportunities',
+          framework: 'Great businesses start from painful inefficiencies, expensive workarounds, or underserved niches—not random brainstorms. Look where customers already spend money or hours doing something clunky.',
+          example: 'Instead of "build a productivity app," look at a specific workflow where freelancers lose 4 hours/week chasing unpaid invoices.',
+          assignment: 'Identify 1 specific recurring problem you or people around you face weekly. Write: (1) Who has it, (2) How they currently hack around it, and (3) Why existing solutions fail them.'
+        },
+        {
+          id: 'b_research', title: '2. Market Research',
+          framework: 'Avoid inflated top-down TAM ("1% of a $100B market"). Use bottom-up sizing: (Targetable reachable customers) × (Realistic annual price).',
+          example: '5,000 local tutors × $15/mo = $900K bottom-up serviceable market—far more actionable than citing the global education market.',
+          assignment: 'Compute a bottom-up market estimate for an idea: state exact customer count, realistic price, and 2 verifiable sources or communities where those buyers gather.'
+        },
+        {
+          id: 'b_problem', title: '3. Customer Problems',
+          framework: 'Apply "The Mom Test": never ask "Would you buy my idea?" (people lie to be polite). Ask about past behavior: "Tell me about the last time this broke—what did you spend to fix it?"',
+          example: 'If nobody has tried to solve the problem with spreadsheets, agencies, or rival tools, the pain may not be urgent enough to pay for.',
+          assignment: 'Write 4 non-leading customer discovery interview questions that test past behavior and budget—without pitching your product once.'
+        },
+        {
+          id: 'b_pmf', title: '4. Product-Market Fit',
+          framework: 'PMF is measurable, not a vibe: look for organic retention (flat cohort curve), unprompted referrals, and >40% of users saying they would be "very disappointed" if the product vanished.',
+          example: 'Scaling ads before retention flattens pours water into a leaky bucket—CAC rises while churn destroys LTV.',
+          assignment: 'Define your exact PMF threshold for a product: what 1 retention metric and 1 user action will prove real pull before spending on growth?'
+        },
+        {
+          id: 'b_pricing', title: '5. Pricing Strategies',
+          framework: 'Cost-plus pricing leaves money on the table. Value-based pricing anchors to the economic value created or pain removed, often structured as Good / Better / Best tiers.',
+          example: 'If a tool saves a business $500/month in labor, pricing at $49/month (10x ROI) converts better than underpricing at $5/month (which signals low quality).',
+          assignment: 'Design a 3-tier pricing structure (Starter / Pro / Premium) for an offer, naming the exact value metric (seats, usage, or outcomes) that scales price.'
+        },
+        {
+          id: 'b_sales', title: '6. Marketing & Sales',
+          framework: 'Positioning precedes promotion: state clearly (1) For whom, (2) What urgent outcome, (3) Unlike what alternative. Match sales motion to ACV (self-serve for <$50/mo, consultative for >$500/mo).',
+          example: 'Clear offer: "Automated weekly P&L reports for Shopify stores doing $20K+/mo—no spreadsheets."',
+          assignment: 'Write a 3-sentence positioning statement and a 1-paragraph cold outreach or landing-page pitch with a single clear call-to-action.'
+        },
+        {
+          id: 'b_acq', title: '7. Customer Acquisition',
+          framework: 'Master ONE acquisition channel (SEO/content, cold outreach, partnerships, or paid ads) where LTV > 3× CAC and payback < 6 months before diversifying.',
+          example: 'Early-stage zero-budget ventures win through direct outreach, niche communities, and search-intent content—not broad paid ads.',
+          assignment: 'Pick 1 primary acquisition channel for a low-budget launch. Map every step from first touch to paid conversion and estimate realistic conversion rates.'
+        },
+        {
+          id: 'b_model', title: '8. Business Model Design',
+          framework: 'A durable business model aligns Value Creation, Value Delivery, and Value Capture—checking cash conversion cycle (get paid upfront before paying suppliers) and recurring revenue.',
+          example: 'Annual upfront subscriptions or retainers fund growth without external debt, whereas net-60 invoicing creates working-capital crunches.',
+          assignment: 'Write a 1-page Business Model summary: Revenue model, key fixed/variable costs, cash-collection timing, and your #1 structural vulnerability.'
+        }
+      ];
+
+      const BIZ_STRATEGY_TRACKS = [
+        {
+          id: 'strat_comp', title: '1. Competitive Strategy',
+          concepts: 'Michael Porter’s Generic Strategies (Cost Leadership, Differentiation, Focus) + Hamilton Helmer’s 7 Powers (Scale Economies, Network Effects, Switching Costs, Branding, Counter-Positioning, Cornered Resource, Process Power).',
+          scenario: {
+            id: 'strat_q1', topic: 'Strategy · Competitive Moats',
+            prompt: 'Training Scenario: You run a $40/mo B2B workflow tool with 150 loyal customers. A funded rival launches an identical clone for $19/mo. What is the strongest long-term strategic response?',
+            options: [
+              'Slash your price to $15/mo immediately to start a price war.',
+              'Deepen switching costs via workflow integrations, niche templates, and superior support for your core segment instead of fighting on raw price.',
+              'Ignore the competitor completely and stop shipping updates.',
+              'Spend all cash reserves on generic billboard ads.'
+            ],
+            correctIndex: 1,
+            explanation: 'Entering a price war against a funded rival destroys margins. Increasing switching costs and owning a focused vertical protects pricing power.'
+          }
+        },
+        {
+          id: 'strat_scale', title: '2. Business Scaling',
+          concepts: 'Never scale negative unit economics. True scaling means revenue grows faster than fixed + variable costs (operating leverage), supported by documented SOPs rather than founder heroics.',
+          scenario: {
+            id: 'strat_q2', topic: 'Strategy · Scaling',
+            prompt: 'Training Scenario: Your e-commerce brand has a $40 AOV, $22 COGS, and $25 CAC (first-order contribution = -$7), with only 10% repeat purchases. A marketer suggests 5x-ing ad spend to "grow into profitability." What should you do?',
+            options: [
+              '5x ad spend immediately to capture market share.',
+              'Halt ad scaling—fix unit economics first (raise AOV via bundles, cut CAC, or improve repeat rate) so contribution exceeds CAC.',
+              'Borrow high-interest debt to fund more ads.',
+              'Lower product price to $30 to boost conversion.'
+            ],
+            correctIndex: 1,
+            explanation: 'Scaling negative unit economics only accelerates cash burn. Fix contribution margin and LTV:CAC before turning up acquisition spend.'
+          }
+        },
+        {
+          id: 'strat_neg', title: '3. Negotiation',
+          concepts: 'Always prepare your BATNA (Best Alternative to a Negotiated Agreement), reservation price (walk-away point), and ZOPA (Zone of Possible Agreement). Trade low-cost concessions for high-value terms (e.g., faster payment for a discount).',
+          scenario: {
+            id: 'strat_q3', topic: 'Strategy · Negotiation',
+            prompt: 'Training Scenario: A key supplier raises prices by 12%, threatening your margin. You have not yet contacted alternative suppliers. What is your highest-leverage first move?',
+            options: [
+              'Threaten to leave immediately without having a backup.',
+              'Quietly gather 2 competing quotes first to build a credible BATNA, then negotiate volume tiers or extended payment terms.',
+              'Accept the 12% hike silently without discussion.',
+              'Refuse to pay existing invoices.'
+            ],
+            correctIndex: 1,
+            explanation: 'Leverage comes from a real BATNA. Real competing quotes let you negotiate calmly from strength—and trade terms (volume commitment) for price relief.'
+          }
+        },
+        {
+          id: 'strat_ma', title: '4. Business Acquisitions',
+          concepts: 'Small profitable businesses typically trade at 2.5x–4.5x SDE (Seller’s Discretionary Earnings) or EBITDA. Due diligence verifies bank statements/tax returns, customer concentration, owner dependency, and working capital. Seller financing aligns incentives.',
+          scenario: {
+            id: 'strat_q4', topic: 'Strategy · Acquisitions',
+            prompt: 'Training Scenario: A profitable service business generates $200,000 SDE and is priced at $600,000 (3x). During due diligence, you discover 1 single client generates 65% of revenue with no long-term contract. How should you respond?',
+            options: [
+              'Pay full $600,000 cash immediately because 3x looks cheap.',
+              'Re-price for severe concentration risk—structure an earnout/seller note tied to client retention, or walk away.',
+              'Ignore it since the client has been happy so far.',
+              'Take out a 100% personal-guarantee loan at high interest.'
+            ],
+            correctIndex: 1,
+            explanation: 'If a 65% client leaves post-close, the business collapses. Either protect downside with seller financing/earnout contingencies tied to retention or walk away.'
+          }
+        },
+        {
+          id: 'strat_cap', title: '5. Capital Allocation',
+          concepts: 'Capital allocation (reinvesting in high-ROI projects, paying down expensive debt, acquiring assets, or holding dry powder) is the #1 driver of long-term compounding. Always compare every use of cash against its risk-adjusted return (hurdle rate).',
+          scenario: {
+            id: 'strat_q5', topic: 'Strategy · Capital Allocation',
+            prompt: 'Training Scenario: Your business has $30,000 excess cash. Option A: Pay off a $30,000 credit line charging 18% APR. Option B: Put $30,000 in a 4% savings account. Option C: Speculative unproven side-project with uncertain return. Which offers the highest guaranteed risk-adjusted return?',
+            options: [
+              'Option B (4% savings).',
+              'Option A — paying off 18% debt is an instant, guaranteed, tax-free 18% return.',
+              'Option C — always chase maximum unproven upside.',
+              'Split equally without calculating returns.'
+            ],
+            correctIndex: 1,
+            explanation: 'Eliminating 18% interest debt delivers a guaranteed 18% return with zero execution risk—hard to beat on a risk-adjusted basis (assuming you retain an emergency cash buffer).'
+          }
+        },
+        {
+          id: 'strat_re', title: '6. Real Estate Fundamentals',
+          concepts: 'Core metrics: NOI (Gross Rent - Operating Expenses, excluding mortgage), Cap Rate = NOI / Purchase Price, Cash-on-Cash Return = Annual Pre-Tax Cash Flow / Total Cash Invested, and DSCR = NOI / Annual Debt Service (lenders usually want ≥1.25x).',
+          scenario: null
+        },
+        {
+          id: 'strat_ops', title: '7. Operational Management',
+          concepts: 'Manage by Theory of Constraints: identify the single bottleneck limiting throughput, document repeatable SOPs, track leading indicators (weekly output) alongside lagging indicators (monthly revenue), and eliminate non-value work.',
+          scenario: null
+        }
+      ];
+
+      let activeBizTab = 'cases';
+      let activeCaseId = 'costco';
+      let activeFinTab = 'income';
+      let activeBuilderId = 'b_opp';
+      let activeStrategyId = 'strat_comp';
+      let bizCashflowChart = null;
+
+      function ensureBizLabState() {
+        if (!state.bizLab) state.bizLab = { assessments: {}, mistakes: [], assignments: {} };
+        if (!state.bizLab.assessments) state.bizLab.assessments = {};
+        if (!Array.isArray(state.bizLab.mistakes)) state.bizLab.mistakes = [];
+        if (!state.bizLab.assignments) state.bizLab.assignments = {};
+      }
+
+      function recordBizAssessment(qObj, selectedIdx) {
+        ensureBizLabState();
+        const isCorrect = selectedIdx === qObj.correctIndex;
+        const prev = state.bizLab.assessments[qObj.id] || { topic: qObj.topic, correct: false, attempts: 0 };
+        state.bizLab.assessments[qObj.id] = {
+          topic: qObj.topic,
+          correct: isCorrect,
+          attempts: prev.attempts + 1,
+          lastReviewed: todayISO()
+        };
+        if (!isCorrect) {
+          state.bizLab.mistakes.unshift({
+            id: 'm_' + Date.now(),
+            topic: qObj.topic,
+            question: qObj.prompt.slice(0, 95) + (qObj.prompt.length > 95 ? '…' : ''),
+            chosen: qObj.options[selectedIdx],
+            correctAnswer: qObj.options[qObj.correctIndex],
+            date: todayISO()
+          });
+          if (state.bizLab.mistakes.length > 25) state.bizLab.mistakes = state.bizLab.mistakes.slice(0, 25);
+        }
+        saveState();
+        updateBizProgressHeader();
+        return isCorrect;
+      }
+
+      function updateBizProgressHeader() {
+        ensureBizLabState();
+        const totalQ = BIZ_CASE_STUDIES.reduce((s, c) => s + c.questions.length, 0) + BIZ_FIN_QUIZZES.length + BIZ_STRATEGY_TRACKS.filter(t => t.scenario).length;
+        const assessed = Object.values(state.bizLab.assessments);
+        const correctCount = assessed.filter(a => a.correct).length;
+        const attemptedCount = assessed.length;
+        const completedAssigns = Object.keys(state.bizLab.assignments).length;
+        const totalAssigns = BIZ_BUILDER_MODULES.length;
+
+        const quizPart = totalQ > 0 ? (correctCount / totalQ) * 70 : 0;
+        const assignPart = totalAssigns > 0 ? (completedAssigns / totalAssigns) * 30 : 0;
+        const mastery = Math.round(quizPart + assignPart);
+
+        document.getElementById('biz-mastery-pct').textContent = mastery + '%';
+        document.getElementById('biz-prog-quizzes').textContent = correctCount + '/' + totalQ;
+        document.getElementById('biz-prog-accuracy').textContent = attemptedCount > 0 ? Math.round((correctCount / attemptedCount) * 100) + '%' : '—';
+        document.getElementById('biz-prog-assignments').textContent = completedAssigns + '/' + totalAssigns;
+        document.getElementById('biz-prog-mistakes').textContent = state.bizLab.mistakes.length;
+
+        const mList = document.getElementById('biz-mistakes-list');
+        if (!state.bizLab.mistakes.length) {
+          mList.innerHTML = '<div class="text-slate-400">No mistakes logged yet—keep taking graded assessments across Case Studies, Financial Intelligence, and Strategy.</div>';
+        } else {
+          mList.innerHTML = state.bizLab.mistakes.slice(0, 8).map(m => `
+            <div class="p-2.5 rounded-xl bg-obsidian-950/85 border border-white/5 space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-mono text-rose-300"><span>${escapeHtml(m.topic)}</span><span>${escapeHtml(m.date)}</span></div>
+              <div class="text-slate-200">${escapeHtml(m.question)}</div>
+              <div class="text-[11px] text-emerald-300">Correct insight: ${escapeHtml(m.correctAnswer)}</div>
+            </div>
+          `).join('');
+        }
+      }
+
+      function renderQuizCard(qObj) {
+        ensureBizLabState();
+        const saved = state.bizLab.assessments[qObj.id];
+        const statusBadge = saved
+          ? (saved.correct ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[10px] font-semibold">Mastered</span>' : '<span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px] font-semibold">Needs Review</span>')
+          : '<span class="px-2 py-0.5 rounded bg-white/5 text-slate-400 text-[10px]">Ungraded</span>';
+
+        return `
+          <div class="p-4 rounded-xl bg-obsidian-950/85 border border-white/10 space-y-2.5" data-quiz-box="${qObj.id}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono text-gold-300">${escapeHtml(qObj.topic)}</span>
+              ${statusBadge}
+            </div>
+            <p class="text-xs sm:text-sm text-white font-medium leading-relaxed">${escapeHtml(qObj.prompt)}</p>
+            <div class="grid grid-cols-1 gap-1.5">
+              ${qObj.options.map((opt, idx) => `
+                <button type="button" data-biz-quiz="${qObj.id}|${idx}" class="text-left px-3 py-2 rounded-lg bg-obsidian-900 border border-white/10 hover:border-gold-400/45 text-xs text-slate-200 transition-all">
+                  <span class="font-mono text-gold-300 mr-2">${String.fromCharCode(65 + idx)}.</span>${escapeHtml(opt)}
+                </button>
+              `).join('')}
+            </div>
+            <div id="quiz-fb-${qObj.id}" class="hidden text-xs p-3 rounded-lg border"></div>
+          </div>
+        `;
+      }
+
+      function renderBizCaseStudies() {
+        const sel = document.getElementById('biz-case-selector');
+        sel.innerHTML = BIZ_CASE_STUDIES.map(c => {
+          const active = c.id === activeCaseId;
+          return `<button type="button" data-select-case="${c.id}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${active ? 'bg-gold-400 text-obsidian-950' : 'bg-obsidian-900 text-slate-300 border border-white/10 hover:border-gold-400/35'}">${escapeHtml(c.name)}</button>`;
+        }).join('');
+
+        const c = BIZ_CASE_STUDIES.find(x => x.id === activeCaseId) || BIZ_CASE_STUDIES[0];
+        const box = document.getElementById('biz-case-content');
+        box.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">Verified Real Data</span>
+                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(c.period)}</span>
+              </div>
+              <h3 class="text-base font-bold text-white">${escapeHtml(c.name)}</h3>
+              <p class="text-xs text-gold-300">${escapeHtml(c.badge)}</p>
+              <div class="space-y-2 pt-1">
+                ${c.verifiedFacts.map(f => `
+                  <div class="p-2.5 rounded-xl bg-obsidian-950/85 border border-white/5">
+                    <div class="text-[10px] text-slate-400 uppercase tracking-wider">${escapeHtml(f.label)}</div>
+                    <div class="text-xs font-semibold text-white font-mono mt-0.5">${escapeHtml(f.val)}</div>
+                  </div>
+                `).join('')}
+              </div>
+              <div class="pt-2 border-t border-white/5">
+                <a href="${escapeHtml(c.sourceUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs text-gold-300 hover:text-gold-200 underline">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  <span>Source: ${escapeHtml(c.sourceTitle)}</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-white">Strategic Breakdown</h3>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-400/25">Analysis &amp; Assumptions</span>
+              </div>
+              <div class="space-y-2.5 text-xs text-slate-200 leading-relaxed">
+                <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5"><span class="text-gold-300 font-semibold">Business Model:</span> ${escapeHtml(c.analysis.model)}</div>
+                <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5"><span class="text-gold-300 font-semibold">Revenue Engine:</span> ${escapeHtml(c.analysis.revenue)}</div>
+                <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5"><span class="text-gold-300 font-semibold">Competitive Advantage:</span> ${escapeHtml(c.analysis.moat)}</div>
+                <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5"><span class="text-gold-300 font-semibold">Customer Acquisition:</span> ${escapeHtml(c.analysis.acquisition)}</div>
+                <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/25"><span class="text-rose-300 font-semibold">Failure Cause / Risk Watchpoint:</span> ${escapeHtml(c.analysis.risk)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white">Interactive Case Assessment (Counts Toward Mastery)</h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+              ${c.questions.map(q => renderQuizCard(q)).join('')}
+            </div>
+          </div>
+        `;
+        lucide.createIcons();
+      }
+
+      function renderBizFinance() {
+        document.querySelectorAll('.fin-subtab').forEach(btn => {
+          const active = btn.getAttribute('data-fin-tab') === activeFinTab;
+          btn.className = 'fin-subtab px-3 py-1.5 rounded-xl text-xs font-medium transition-all ' + (active ? 'bg-gold-400 text-obsidian-950 font-semibold' : 'bg-obsidian-900 text-slate-300 border border-white/10');
+        });
+
+        const box = document.getElementById('biz-fin-content');
+        if (activeFinTab === 'income') {
+          box.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-6 gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-white">Income Statement (P&amp;L)</h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Illustrative Training Data</span>
+                </div>
+                <p class="text-xs text-slate-400">Measures profitability over a period (Revenue − Costs = Net Profit). Watch Gross Margin (pricing power) vs. Operating Margin (cost discipline).</p>
+                <table class="w-full text-xs font-mono">
+                  <tbody class="divide-y divide-white/5">
+                    <tr><td class="py-2 text-slate-300">Revenue (Top Line)</td><td class="text-right text-white font-semibold">$1,200,000</td><td class="text-right text-slate-400">100.0%</td></tr>
+                    <tr><td class="py-2 text-slate-400">− Cost of Goods Sold (COGS)</td><td class="text-right text-rose-300">-$720,000</td><td class="text-right text-slate-400">60.0%</td></tr>
+                    <tr class="bg-gold-400/5"><td class="py-2 text-gold-200 font-semibold">= Gross Profit</td><td class="text-right text-gold-300 font-bold">$480,000</td><td class="text-right text-gold-300">40.0%</td></tr>
+                    <tr><td class="py-2 text-slate-400">− Operating Expenses (SG&amp;A, R&amp;D)</td><td class="text-right text-rose-300">-$300,000</td><td class="text-right text-slate-400">25.0%</td></tr>
+                    <tr class="bg-white/5"><td class="py-2 text-white font-semibold">= Operating Income (EBIT)</td><td class="text-right text-white font-bold">$180,000</td><td class="text-right text-gold-200">15.0%</td></tr>
+                    <tr><td class="py-2 text-slate-400">− Interest &amp; Income Taxes</td><td class="text-right text-rose-300">-$60,000</td><td class="text-right text-slate-400">5.0%</td></tr>
+                    <tr class="bg-emerald-500/10"><td class="py-2 text-emerald-200 font-bold">= Net Income (Bottom Line)</td><td class="text-right text-emerald-300 font-bold">$120,000</td><td class="text-right text-emerald-300">10.0%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="lg:col-span-6 space-y-3">
+                ${renderQuizCard(BIZ_FIN_QUIZZES[0])}
+                ${renderQuizCard(BIZ_FIN_QUIZZES[1])}
+              </div>
+            </div>
+          `;
+        } else if (activeFinTab === 'balance') {
+          box.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-6 gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-white">Balance Sheet (Snapshot)</h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Illustrative Training Data</span>
+                </div>
+                <p class="text-xs text-slate-400">Shows what a company owns and owes at one exact date: <span class="text-gold-300 font-mono">Assets = Liabilities + Equity</span>.</p>
+                <table class="w-full text-xs font-mono">
+                  <tbody class="divide-y divide-white/5">
+                    <tr><td class="py-1.5 text-gold-300 font-semibold" colspan="2">ASSETS ($900,000)</td></tr>
+                    <tr><td class="py-1.5 text-slate-300">Cash &amp; Equivalents</td><td class="text-right text-white">$140,000</td></tr>
+                    <tr><td class="py-1.5 text-slate-300">Receivables &amp; Inventory</td><td class="text-right text-white">$220,000</td></tr>
+                    <tr class="bg-white/5"><td class="py-1.5 text-gold-200">Total Current Assets</td><td class="text-right text-gold-200 font-bold">$360,000</td></tr>
+                    <tr><td class="py-1.5 text-slate-300">Property, Plant &amp; Equipment</td><td class="text-right text-white">$540,000</td></tr>
+                    <tr><td class="py-1.5 text-rose-300 font-semibold pt-3" colspan="2">LIABILITIES ($420,000)</td></tr>
+                    <tr><td class="py-1.5 text-slate-300">Current Liabilities (Payables / Short Debt)</td><td class="text-right text-rose-200">$180,000</td></tr>
+                    <tr><td class="py-1.5 text-slate-300">Long-Term Debt</td><td class="text-right text-rose-200">$240,000</td></tr>
+                    <tr><td class="py-1.5 text-emerald-300 font-semibold pt-3" colspan="2">SHAREHOLDERS' EQUITY ($480,000)</td></tr>
+                    <tr class="bg-emerald-500/10"><td class="py-1.5 text-emerald-200 font-bold">Total Liabilities + Equity</td><td class="text-right text-emerald-300 font-bold">$900,000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="lg:col-span-6 space-y-3">
+                ${renderQuizCard(BIZ_FIN_QUIZZES[2])}
+                ${renderQuizCard(BIZ_FIN_QUIZZES[3])}
+              </div>
+            </div>
+          `;
+        } else if (activeFinTab === 'cashflow') {
+          box.innerHTML = `
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-6 gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-sm font-semibold text-white">Cash Flow Statement</h3>
+                  <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">Illustrative Training Data</span>
+                </div>
+                <p class="text-xs text-slate-400">Profit is an accounting opinion; cash is survival. Profitable companies still go bankrupt if customers pay late or CapEx drains cash.</p>
+                <table class="w-full text-xs font-mono">
+                  <tbody class="divide-y divide-white/5">
+                    <tr><td class="py-2 text-slate-300">Net Income</td><td class="text-right text-white">$120,000</td></tr>
+                    <tr><td class="py-2 text-slate-400">+ Non-cash Depreciation</td><td class="text-right text-emerald-300">+$55,000</td></tr>
+                    <tr><td class="py-2 text-slate-400">− Working Capital Increase</td><td class="text-right text-rose-300">-$10,000</td></tr>
+                    <tr class="bg-white/5"><td class="py-2 text-gold-200 font-semibold">= Operating Cash Flow (OCF)</td><td class="text-right text-gold-300 font-bold">$165,000</td></tr>
+                    <tr><td class="py-2 text-slate-400">− Capital Expenditures (CapEx)</td><td class="text-right text-rose-300">-$45,000</td></tr>
+                    <tr class="bg-emerald-500/10"><td class="py-2 text-emerald-200 font-bold">= Free Cash Flow (FCF)</td><td class="text-right text-emerald-300 font-bold">$120,000</td></tr>
+                    <tr><td class="py-2 text-slate-400">− Debt Repayment (Financing)</td><td class="text-right text-rose-300">-$30,000</td></tr>
+                    <tr><td class="py-2 text-white font-semibold">= Net Change in Cash</td><td class="text-right text-white font-bold">+$90,000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="lg:col-span-6 space-y-3">
+                ${renderQuizCard(BIZ_FIN_QUIZZES[4])}
+              </div>
+            </div>
+          `;
+        } else {
+          box.innerHTML = `
+            <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-4">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Interactive Financial Ratio Diagnostic</h3>
+                <p class="text-xs text-slate-400">Plug in any company’s real 10-K numbers (or practice figures) to evaluate profitability, liquidity, and solvency instantly.</p>
+              </div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-xs">
+                <div><label class="block text-slate-400 mb-1">Revenue ($)</label><input id="rat-rev" type="number" value="1200000" class="rat-in w-full bg-obsidian-950 border border-white/10 rounded-xl px-2.5 py-1.5 font-mono text-white" /></div>
+                <div><label class="block text-slate-400 mb-1">Gross Profit ($)</label><input id="rat-gp" type="number" value="480000" class="rat-in w-full bg-obsidian-950 border border-white/10 rounded-xl px-2.5 py-1.5 font-mono text-white" /></div>
+                <div><label class="block text-slate-400 mb-1">Net Income ($)</label><input id="rat-ni" type="number" value="120000" class="rat-in w-full bg-obsidian-950 border border-white/10 rounded-xl px-2.5 py-1.5 font-mono text-white" /></div>
+                <div><label class="block text-slate-400 mb-1">Curr Assets ($)</label><input id="rat-ca" type="number" value="360000" class="rat-in w-full bg-obsidian-950 border border-white/10 rounded-xl px-2.5 py-1.5 font-mono text-white" /></div>
+                <div><label class="block text-slate-400 mb-1">Curr Liab ($)</label><input id="rat-cl" type="number" value="180000" class="rat-in w-full bg-obsidian-950 border border-white/10 rounded-xl px-2.5 py-1.5 font-mono text-white" /></div>
+                <div><label class="block text-slate-400 mb-1">Debt / Equity ($)</label><div class="flex gap-1"><input id="rat-debt" type="number" value="240000" title="Total Debt" class="rat-in w-1/2 bg-obsidian-950 border border-white/10 rounded-lg px-1.5 py-1.5 font-mono text-white" /><input id="rat-eq" type="number" value="480000" title="Total Equity" class="rat-in w-1/2 bg-obsidian-950 border border-white/10 rounded-lg px-1.5 py-1.5 font-mono text-white" /></div></div>
+              </div>
+              <div id="rat-outputs" class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center"></div>
+            </div>
+          `;
+          updateRatioLab();
+        }
+      }
+
+      function updateRatioLab() {
+        const out = document.getElementById('rat-outputs');
+        if (!out) return;
+        const rev = Number(document.getElementById('rat-rev').value) || 0;
+        const gp = Number(document.getElementById('rat-gp').value) || 0;
+        const ni = Number(document.getElementById('rat-ni').value) || 0;
+        const ca = Number(document.getElementById('rat-ca').value) || 0;
+        const cl = Number(document.getElementById('rat-cl').value) || 0;
+        const debt = Number(document.getElementById('rat-debt').value) || 0;
+        const eq = Number(document.getElementById('rat-eq').value) || 0;
+
+        const gm = rev > 0 ? ((gp / rev) * 100).toFixed(1) + '%' : '—';
+        const nm = rev > 0 ? ((ni / rev) * 100).toFixed(1) + '%' : '—';
+        const cr = cl > 0 ? (ca / cl).toFixed(2) + 'x' : '—';
+        const de = eq > 0 ? (debt / eq).toFixed(2) + 'x' : '—';
+        const roe = eq > 0 ? ((ni / eq) * 100).toFixed(1) + '%' : '—';
+
+        out.innerHTML = [
+          { lbl: 'Gross Margin', val: gm, note: 'Pricing power' },
+          { lbl: 'Net Margin', val: nm, note: 'Bottom-line profit' },
+          { lbl: 'Current Ratio', val: cr, note: Number(ca / (cl || 1)) >= 1.5 ? 'Healthy liquidity' : 'Tight liquidity' },
+          { lbl: 'Debt / Equity · ROE', val: de + ' · ' + roe, note: 'Leverage & return' }
+        ].map(x => `<div class="p-3 rounded-xl bg-obsidian-950/85 border border-white/10"><div class="text-[10px] text-slate-400">${x.lbl}</div><div class="text-base font-bold font-mono text-gold-300 mt-0.5">${x.val}</div><div class="text-[10px] text-slate-500 mt-0.5">${x.note}</div></div>`).join('');
+      }
+
+      function renderBizBuilder() {
+        ensureBizLabState();
+        const nav = document.getElementById('biz-builder-nav');
+        nav.innerHTML = BIZ_BUILDER_MODULES.map(m => {
+          const active = m.id === activeBuilderId;
+          const done = !!state.bizLab.assignments[m.id];
+          return `
+            <button type="button" data-builder-mod="${m.id}" class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-medium transition-all ${active ? 'nav-active' : 'nav-inactive'}">
+              <span class="truncate">${escapeHtml(m.title)}</span>
+              ${done ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Done</span>' : ''}
+            </button>
+          `;
+        }).join('');
+
+        const mod = BIZ_BUILDER_MODULES.find(m => m.id === activeBuilderId) || BIZ_BUILDER_MODULES[0];
+        const saved = state.bizLab.assignments[mod.id];
+        document.getElementById('biz-builder-workspace').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-white">${escapeHtml(mod.title)}</h3>
+            <span class="text-[11px] font-mono ${saved ? 'text-emerald-300' : 'text-slate-400'}">${saved ? 'Completed ' + escapeHtml(saved.submittedAt) : 'Practical Assignment Pending'}</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-obsidian-950/80 border border-white/5 text-xs text-slate-200 leading-relaxed">
+            <span class="text-gold-300 font-semibold">Core Principle:</span> ${escapeHtml(mod.framework)}
+          </div>
+          <div class="p-3.5 rounded-xl bg-obsidian-950/60 border border-white/5 text-xs text-slate-300 leading-relaxed">
+            <span class="text-emerald-300 font-semibold">Real-World Application:</span> ${escapeHtml(mod.example)}
+          </div>
+          <div class="p-4 rounded-xl bg-gold-400/5 border border-gold-400/25 space-y-2.5">
+            <div class="text-xs font-semibold text-gold-200">Practical Assignment</div>
+            <p class="text-xs text-slate-300">${escapeHtml(mod.assignment)}</p>
+            <textarea id="biz-builder-input" rows="5" placeholder="Draft your concrete deliverable here (specific numbers, customer segments, or hypotheses)..." class="w-full bg-obsidian-950 border border-white/10 focus:border-gold-400/60 focus:outline-none rounded-xl p-3 text-xs text-white placeholder-slate-500">${escapeHtml(saved ? saved.text : '')}</textarea>
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              <button type="button" id="biz-builder-ai-critique" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30 text-xs font-medium">Critique with Gemini</button>
+              <button type="button" id="biz-builder-save" class="px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-xs font-semibold">Save &amp; Mark Completed</button>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderBizStrategy() {
+        const nav = document.getElementById('biz-strategy-nav');
+        nav.innerHTML = BIZ_STRATEGY_TRACKS.map(t => {
+          const active = t.id === activeStrategyId;
+          return `<button type="button" data-strategy-mod="${t.id}" class="w-full px-3 py-2.5 rounded-xl text-left text-xs font-medium transition-all ${active ? 'nav-active' : 'nav-inactive'}">${escapeHtml(t.title)}</button>`;
+        }).join('');
+
+        const track = BIZ_STRATEGY_TRACKS.find(t => t.id === activeStrategyId) || BIZ_STRATEGY_TRACKS[0];
+        document.getElementById('biz-strategy-content').innerHTML = `
+          <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-base font-bold text-white">${escapeHtml(track.title)}</h3>
+              <button type="button" id="biz-strategy-ai-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gold-400/15 text-gold-200 border border-gold-400/35 hover:bg-gold-400/25">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>Gemini Strategy Drill</span>
+              </button>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(track.concepts)}</p>
+          </div>
+          ${track.scenario ? `<div class="gold-card rounded-2xl p-4 sm:p-5 space-y-2.5"><div class="text-xs font-semibold text-gold-300">Decision-Making Exercise</div>${renderQuizCard(track.scenario)}</div>` : `<div class="gold-card rounded-2xl p-4 sm:p-5 text-xs text-slate-300 space-y-2"><div class="font-semibold text-gold-300">Applied Practice Prompt</div><p>Click <strong>Gemini Strategy Drill</strong> above to generate a realistic decision-making dilemma for ${escapeHtml(track.title)} and stress-test your reasoning.</p></div>`}
+        `;
+        lucide.createIcons();
+      }
+
       function updateBizCalc() {
         const price = Math.max(0, Number(document.getElementById('biz-price').value) || 0);
         const vCost = Math.max(0, Number(document.getElementById('biz-var-cost').value) || 0);
         const fCost = Math.max(0, Number(document.getElementById('biz-fixed-cost').value) || 0);
+        const otherExp = Math.max(0, Number(document.getElementById('biz-other-exp').value) || 0);
         const units = Math.max(0, Number(document.getElementById('biz-units').value) || 0);
+        const cac = Math.max(0, Number(document.getElementById('biz-cac').value) || 0);
+        const churn = Math.max(0, Math.min(100, Number(document.getElementById('biz-churn').value) || 0));
+        const growth = Number(document.getElementById('biz-growth').value) || 0;
+        const startCash = Math.max(0, Number(document.getElementById('biz-start-cash').value) || 0);
+
+        const revenue = price * units;
         const contrib = price - vCost;
         const margin = price > 0 ? Math.round((contrib / price) * 100) : 0;
-        const net = (contrib * units) - fCost;
-        const be = contrib > 0 ? Math.ceil(fCost / contrib) : (fCost === 0 ? 0 : '∞');
+        const totalFixed = fCost + otherExp;
+        const netOp = (contrib * units) - totalFixed;
+        const be = contrib > 0 ? Math.ceil(totalFixed / contrib) : (totalFixed === 0 ? 0 : '∞');
+        const lifetimeMo = churn > 0 ? (100 / churn) : 24;
+        const ltv = Math.max(0, contrib * lifetimeMo);
+        const ltvCac = cac > 0 ? (ltv / cac) : 0;
+        const payback = (contrib > 0 && cac > 0) ? (cac / contrib) : 0;
 
+        document.getElementById('biz-rev-out').textContent = '$' + revenue.toLocaleString(undefined, { maximumFractionDigits: 0 });
         document.getElementById('biz-margin-out').textContent = margin + '%';
         const profitEl = document.getElementById('biz-profit-out');
-        profitEl.textContent = (net < 0 ? '-$' : '$') + Math.abs(net).toFixed(0);
-        profitEl.className = 'text-sm font-bold font-mono ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
+        profitEl.textContent = (netOp < 0 ? '-$' : '$') + Math.abs(Math.round(netOp)).toLocaleString();
+        profitEl.className = 'text-sm font-bold font-mono ' + (netOp >= 0 ? 'text-emerald-300' : 'text-rose-300');
         document.getElementById('biz-breakeven-out').textContent = be === '∞' ? '∞' : be + ' u';
+        document.getElementById('biz-contrib-out').textContent = (contrib < 0 ? '-$' : '$') + Math.abs(contrib).toFixed(2);
+        document.getElementById('biz-ltv-out').textContent = '$' + Math.round(ltv).toLocaleString();
+        document.getElementById('biz-ltvcac-out').textContent = cac > 0 ? ltvCac.toFixed(1) + 'x' : '—';
+        document.getElementById('biz-payback-out').textContent = payback > 0 ? payback.toFixed(1) + ' mo' : '—';
+
+        const diag = document.getElementById('biz-sim-diagnostic');
+        const warnings = [];
+        if (contrib <= 0) warnings.push('Negative unit contribution: every sale loses money before overhead.');
+        if (cac > 0 && ltvCac < 3) warnings.push('LTV:CAC (' + ltvCac.toFixed(1) + 'x) is below the healthy 3.0x benchmark.');
+        if (totalFixed === 0) warnings.push('Warning: $0 fixed/operating costs is rarely realistic—include software, legal, or time overhead.');
+        diag.textContent = warnings.length ? 'Model Diagnostics: ' + warnings.join(' ') : 'Healthy assumed unit economics: positive contribution, LTV:CAC ≥ 3x, and operating overhead accounted for.';
+
+        // 6-Month Cash-Flow Forecast
+        const rows = [];
+        const labels = [];
+        const cashSeries = [];
+        const netSeries = [];
+        let cash = startCash;
+        let curUnits = units;
+        let prevUnits = 0;
+        for (let m = 1; m <= 6; m++) {
+          const newCustomers = m === 1 ? curUnits : Math.max(0, Math.round(curUnits - prevUnits * (1 - churn / 100)));
+          const mRev = curUnits * price;
+          const mCosts = (curUnits * vCost) + totalFixed + (newCustomers * cac);
+          const mNet = mRev - mCosts;
+          cash += mNet;
+          labels.push('M' + m);
+          cashSeries.push(Math.round(cash));
+          netSeries.push(Math.round(mNet));
+          rows.push(`<tr><td class="py-1.5 text-gold-300">M${m}</td><td>${Math.round(curUnits)}</td><td>$${Math.round(mRev).toLocaleString()}</td><td>$${Math.round(mCosts).toLocaleString()}</td><td class="${mNet >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${mNet >= 0 ? '+' : '-'}$${Math.abs(Math.round(mNet)).toLocaleString()}</td><td class="${cash >= 0 ? 'text-white font-semibold' : 'text-rose-400 font-bold'}">${cash >= 0 ? '$' : '-$'}${Math.abs(Math.round(cash)).toLocaleString()}</td></tr>`);
+          prevUnits = curUnits;
+          curUnits = Math.max(0, curUnits * (1 + growth / 100));
+        }
+        document.getElementById('biz-cashflow-table').innerHTML = rows.join('');
+
+        const canvas = document.getElementById('biz-cashflow-chart');
+        if (canvas && typeof Chart !== 'undefined' && activeBizTab === 'simulation' && currentView === 'business-lab') {
+          if (bizCashflowChart) bizCashflowChart.destroy();
+          bizCashflowChart = new Chart(canvas.getContext('2d'), {
+            type: 'line',
+            data: {
+              labels,
+              datasets: [
+                { label: 'Ending Cash ($)', data: cashSeries, borderColor: '#E5C158', backgroundColor: 'rgba(229,193,88,0.12)', fill: true, tension: 0.3 },
+                { label: 'Monthly Net CF ($)', data: netSeries, borderColor: '#34D399', borderDash: [4, 4], fill: false, tension: 0.3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: { grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9499A6' } },
+                x: { grid: { display: false }, ticks: { color: '#D5D3CA' } }
+              },
+              plugins: { legend: { labels: { color: '#D5D3CA', boxWidth: 12, font: { size: 10 } } } }
+            }
+          });
+        }
       }
 
-      function renderBusinessLab() {
-        updateGlobalIndicators();
-        updateBizCalc();
+      function renderVenturesList() {
         const list = document.getElementById('ventures-list');
         if (!state.ventures.length) {
           list.innerHTML = '<div class="gold-card rounded-2xl p-6 text-center text-xs text-slate-400">No ventures or experiments logged yet.</div>';
@@ -2091,6 +3704,28 @@
           </div>
         `).join('');
         lucide.createIcons();
+      }
+
+      function switchBizTab(tab) {
+        activeBizTab = tab;
+        document.querySelectorAll('.biz-pane').forEach(p => p.classList.add('hidden'));
+        const pane = document.getElementById('biz-pane-' + tab);
+        if (pane) pane.classList.remove('hidden');
+        document.querySelectorAll('.biz-tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-biz-tab') === tab;
+          btn.className = 'biz-tab-btn px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ' + (active ? 'bg-gold-400 text-obsidian-950' : 'bg-obsidian-900 text-slate-300 border border-white/10 hover:border-gold-400/35');
+        });
+        if (tab === 'cases') renderBizCaseStudies();
+        else if (tab === 'finance') renderBizFinance();
+        else if (tab === 'builder') renderBizBuilder();
+        else if (tab === 'simulation') { updateBizCalc(); renderVenturesList(); }
+        else if (tab === 'strategy') renderBizStrategy();
+      }
+
+      function renderBusinessLab() {
+        updateGlobalIndicators();
+        updateBizProgressHeader();
+        switchBizTab(activeBizTab);
       }
 
       // ==================== LIFE ANALYTICS (PERSONAL PERFORMANCE ENGINE) ====================
@@ -2284,8 +3919,188 @@
         renderDashboard();
       });
 
-      // Second Brain events
+      // Second Brain 2.0 events
+      document.getElementById('sb-tab-discovery').addEventListener('click', () => { sbMode = 'discovery'; renderSecondBrain(); });
+      document.getElementById('sb-tab-connections').addEventListener('click', () => { sbMode = 'connections'; renderSecondBrain(); });
       document.getElementById('sb-tab-notes').addEventListener('click', () => { sbMode = 'notes'; renderSecondBrain(); });
+      document.getElementById('sb2-btn-today').addEventListener('click', () => generateSb2Lesson('today', null));
+      document.querySelectorAll('[data-sb2-mode]').forEach(btn => btn.addEventListener('click', () => generateSb2Lesson(btn.getAttribute('data-sb2-mode'), null)));
+      document.getElementById('sb2-ai-connect-btn').addEventListener('click', () => { sbMode = 'discovery'; renderSecondBrain(); generateSb2Lesson('connect', null); });
+
+      document.getElementById('view-second-brain').addEventListener('click', e => {
+        // Spaced repetition review buttons
+        const revBtn = e.target.closest('[data-sb2-rev-done]');
+        if (revBtn) {
+          const [id, rating] = revBtn.getAttribute('data-sb2-rev-done').split('|');
+          ensureSb2State();
+          const item = state.sb2.revisionQueue.find(r => r.id === id);
+          if (item) {
+            item.intervalDays = rating === 'good' ? Math.min(30, item.intervalDays * 2) : 1;
+            item.nextReviewDate = addDaysISO(item.intervalDays);
+            item.reviewCount = (item.reviewCount || 0) + 1;
+            state.sb2.reviewsCompleted += 1;
+            saveState();
+            updateSb2Progression();
+            showToast(rating === 'good' ? 'Recall logged — next review in ' + item.intervalDays + ' days' : 'Scheduled for review tomorrow');
+          }
+          return;
+        }
+
+        // Connections pane link / explore
+        const linkPair = e.target.closest('[data-sb2-link-pair]');
+        if (linkPair) {
+          const [idA, idB] = linkPair.getAttribute('data-sb2-link-pair').split('|');
+          const a = state.notes.find(n => n.id === idA), b = state.notes.find(n => n.id === idB);
+          if (a && b) {
+            if (!a.body.includes('[[' + b.title + ']]')) { a.body = a.body.trim() + '\n\nRelated: [[' + b.title + ']]'; a.updatedAt = todayISO(); }
+            saveState();
+            showToast('Saved connection: "' + a.title + '" ↔ "' + b.title + '"');
+            renderSb2ConnectionsPane();
+          }
+          return;
+        }
+        const expPair = e.target.closest('[data-sb2-explore-pair]');
+        if (expPair) {
+          sbMode = 'discovery';
+          renderSecondBrain();
+          generateSb2Lesson('connect', 'How ' + expPair.getAttribute('data-sb2-explore-pair') + ' connect across disciplines');
+          return;
+        }
+
+        // Lesson quiz grading
+        const qBtn = e.target.closest('[data-sb2-quiz]');
+        if (qBtn && sb2ActiveLesson) {
+          const [qIdxStr, oIdxStr] = qBtn.getAttribute('data-sb2-quiz').split('|');
+          const qIdx = Number(qIdxStr), oIdx = Number(oIdxStr);
+          const qObj = sb2ActiveLesson.quiz[qIdx];
+          if (!qObj) return;
+          ensureSb2State();
+          const ok = oIdx === qObj.correctIndex;
+          const key = sb2ActiveLesson.id + '_' + qIdx;
+          const prev = state.sb2.assessments[key] || { attempts: 0 };
+          state.sb2.assessments[key] = { topic: sb2ActiveLesson.topic, correct: ok, attempts: prev.attempts + 1, date: todayISO() };
+          if (!state.sb2.studiedTopics.some(t => t.topic === sb2ActiveLesson.topic)) {
+            state.sb2.studiedTopics.unshift({ topic: sb2ActiveLesson.topic, date: todayISO(), discipline: sb2ActiveLesson.primaryDiscipline });
+          }
+          saveState();
+          updateSb2Progression();
+          const fb = document.getElementById('sb2-qfb-' + qIdx);
+          if (fb) {
+            fb.classList.remove('hidden');
+            fb.className = 'text-xs p-2.5 rounded-lg border ' + (ok ? 'bg-emerald-500/10 border-emerald-400/35 text-emerald-200' : 'bg-rose-500/10 border-rose-400/35 text-rose-200');
+            fb.textContent = (ok ? 'Correct! ' : 'Not quite. ') + qObj.explanation;
+          }
+          return;
+        }
+
+        // Save specific cross-disciplinary concept
+        const saveConceptBtn = e.target.closest('[data-sb2-save-concept]');
+        if (saveConceptBtn && sb2ActiveLesson) {
+          const c = sb2ActiveLesson.connections[Number(saveConceptBtn.getAttribute('data-sb2-save-concept'))];
+          if (!c) return;
+          const note = {
+            id: 'n_' + Date.now(),
+            title: c.concept + ' (' + c.discipline + ')',
+            tags: [c.discipline.toLowerCase().replace(/\s+/g, '-'), 'discovery'],
+            source: sb2ActiveLesson.sourceNote || 'APEX OS Second Brain 2.0',
+            body: 'From [[' + sb2ActiveLesson.topic + ']]:\nCommonality: ' + c.commonality + '\nDifference: ' + c.diff + '\nExample: ' + c.example + '\nSignificance: ' + c.significance,
+            updatedAt: todayISO()
+          };
+          state.notes.unshift(note);
+          selectedNoteId = note.id;
+          saveState();
+          updateGlobalIndicators();
+          updateSb2Progression();
+          showToast('Saved atomic concept "' + c.concept + '" to Second Brain!');
+          return;
+        }
+
+        // Explore further topic chip
+        const expTopic = e.target.closest('[data-sb2-explore-topic]');
+        if (expTopic) {
+          generateSb2Lesson('explore', expTopic.getAttribute('data-sb2-explore-topic'));
+          return;
+        }
+
+        // Knowledge Preservation Actions
+        if (e.target.closest('#sb2-act-save-all') && sb2ActiveLesson) {
+          const L = sb2ActiveLesson;
+          const personal = (document.getElementById('sb2-personal-notes')?.value || '').trim();
+          const connText = (L.connections || []).map(c => '- ' + c.discipline + ' (' + c.concept + '): ' + c.commonality + ' Example: ' + c.example).join('\n');
+          const body = 'THE BIG IDEA: ' + L.bigIdea.what + ' ' + L.bigIdea.whyMatters +
+            '\n\nFOUNDATIONS:\n' + L.foundations +
+            '\n\nCROSS-DISCIPLINARY CONNECTIONS:\n' + connText +
+            (personal ? '\n\nPERSONAL OBSERVATIONS:\n' + personal : '') +
+            '\n\nDate Learned: ' + todayISO();
+          const note = {
+            id: 'n_' + Date.now(),
+            title: L.topic,
+            tags: [L.primaryDiscipline.split('&')[0].trim().toLowerCase().replace(/\s+/g, '-'), 'daily-lesson'],
+            source: L.sourceNote || 'APEX OS Discovery Engine',
+            body,
+            updatedAt: todayISO()
+          };
+          state.notes.unshift(note);
+          selectedNoteId = note.id;
+          ensureSb2State();
+          if (!state.sb2.studiedTopics.some(t => t.topic === L.topic)) {
+            state.sb2.studiedTopics.unshift({ topic: L.topic, date: todayISO(), discipline: L.primaryDiscipline });
+          }
+          state.sb2.unfinishedLesson = null;
+          saveState();
+          updateGlobalIndicators();
+          updateSb2Progression();
+          showToast('Saved "' + L.topic + '" permanently to Second Brain!');
+          return;
+        }
+
+        if (e.target.closest('#sb2-act-revision') && sb2ActiveLesson) {
+          ensureSb2State();
+          if (!state.sb2.revisionQueue.some(r => r.topic === sb2ActiveLesson.topic)) {
+            state.sb2.revisionQueue.unshift({
+              id: 'rev_' + Date.now(),
+              topic: sb2ActiveLesson.topic,
+              summary: sb2ActiveLesson.bigIdea.what,
+              intervalDays: 1,
+              nextReviewDate: addDaysISO(1),
+              reviewCount: 0
+            });
+            saveState();
+            updateSb2Progression();
+            showToast('Added to Spaced Repetition queue (first review tomorrow)');
+          } else {
+            showToast('Already in your Revision Queue');
+          }
+          return;
+        }
+
+        if (e.target.closest('#sb2-act-explore') && sb2ActiveLesson) {
+          const nextTopic = (sb2ActiveLesson.furtherTopics && sb2ActiveLesson.furtherTopics[0]) || sb2ActiveLesson.topic;
+          generateSb2Lesson('deep-dive', nextTopic);
+          return;
+        }
+
+        if (e.target.closest('#sb2-act-not-int') && sb2ActiveLesson) {
+          ensureSb2State();
+          if (!state.sb2.notInterested.includes(sb2ActiveLesson.topic)) state.sb2.notInterested.push(sb2ActiveLesson.topic);
+          sb2ActiveLesson = null;
+          state.sb2.unfinishedLesson = null;
+          saveState();
+          renderSb2ActiveLesson();
+          showToast('Marked Not Interested — future discovery will skip this topic');
+          return;
+        }
+
+        if (e.target.closest('#sb2-act-discard')) {
+          ensureSb2State();
+          sb2ActiveLesson = null;
+          state.sb2.unfinishedLesson = null;
+          saveState();
+          renderSb2ActiveLesson();
+          showToast('Lesson discarded — Second Brain library untouched');
+          return;
+        }
+      });
       document.getElementById('sb-tab-graph').addEventListener('click', () => { sbMode = 'graph'; renderSecondBrain(); });
       document.getElementById('sb-search').addEventListener('input', () => renderSecondBrain());
       document.getElementById('sb-find-connections').addEventListener('click', suggestConnections);
@@ -2519,7 +4334,117 @@
       document.getElementById('focus-reset-btn').addEventListener('click', () => { stopFocusTimer(); timerRemainingSec = timerTotalSec; updateTimerDisplay(); });
 
       // Business Lab events
-      ['biz-price', 'biz-var-cost', 'biz-fixed-cost', 'biz-units'].forEach(id => document.getElementById(id).addEventListener('input', updateBizCalc));
+      ['biz-price', 'biz-var-cost', 'biz-fixed-cost', 'biz-other-exp', 'biz-units', 'biz-cac', 'biz-churn', 'biz-growth', 'biz-start-cash'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateBizCalc);
+      });
+      document.querySelectorAll('[data-biz-tab]').forEach(btn => btn.addEventListener('click', () => switchBizTab(btn.getAttribute('data-biz-tab'))));
+      document.getElementById('biz-toggle-mistakes').addEventListener('click', () => document.getElementById('biz-mistakes-panel').classList.toggle('hidden'));
+      document.getElementById('biz-close-mistakes').addEventListener('click', () => document.getElementById('biz-mistakes-panel').classList.add('hidden'));
+
+      // Scenario Presets
+      const SIM_PRESETS = {
+        saas: { price: 29, vCost: 4, fCost: 450, otherExp: 150, units: 40, cac: 35, churn: 8, growth: 12, startCash: 3000 },
+        ecom: { price: 48, vCost: 20, fCost: 1400, otherExp: 400, units: 90, cac: 22, churn: 25, growth: 10, startCash: 8000 },
+        service: { price: 350, vCost: 90, fCost: 1100, otherExp: 300, units: 8, cac: 180, churn: 12, growth: 8, startCash: 5000 }
+      };
+      document.querySelectorAll('[data-sim-preset]').forEach(btn => btn.addEventListener('click', () => {
+        const p = SIM_PRESETS[btn.getAttribute('data-sim-preset')];
+        if (!p) return;
+        document.getElementById('biz-price').value = p.price;
+        document.getElementById('biz-var-cost').value = p.vCost;
+        document.getElementById('biz-fixed-cost').value = p.fCost;
+        document.getElementById('biz-other-exp').value = p.otherExp;
+        document.getElementById('biz-units').value = p.units;
+        document.getElementById('biz-cac').value = p.cac;
+        document.getElementById('biz-churn').value = p.churn;
+        document.getElementById('biz-growth').value = p.growth;
+        document.getElementById('biz-start-cash').value = p.startCash;
+        updateBizCalc();
+        showToast('Loaded illustrative scenario preset');
+      }));
+
+      // Unified Business Lab click delegation (Case selector, Finance subtabs, Builder nav/save/AI, Strategy nav/AI, Graded Quizzes)
+      document.getElementById('view-business-lab').addEventListener('click', e => {
+        const caseBtn = e.target.closest('[data-select-case]');
+        if (caseBtn) { activeCaseId = caseBtn.getAttribute('data-select-case'); renderBizCaseStudies(); return; }
+
+        const finBtn = e.target.closest('[data-fin-tab]');
+        if (finBtn) { activeFinTab = finBtn.getAttribute('data-fin-tab'); renderBizFinance(); return; }
+
+        const bNav = e.target.closest('[data-builder-mod]');
+        if (bNav) { activeBuilderId = bNav.getAttribute('data-builder-mod'); renderBizBuilder(); return; }
+
+        const sNav = e.target.closest('[data-strategy-mod]');
+        if (sNav) { activeStrategyId = sNav.getAttribute('data-strategy-mod'); renderBizStrategy(); return; }
+
+        const qBtn = e.target.closest('[data-biz-quiz]');
+        if (qBtn) {
+          const [qId, idxStr] = qBtn.getAttribute('data-biz-quiz').split('|');
+          const idx = Number(idxStr);
+          const allQ = [
+            ...BIZ_CASE_STUDIES.flatMap(c => c.questions),
+            ...BIZ_FIN_QUIZZES,
+            ...BIZ_STRATEGY_TRACKS.filter(t => t.scenario).map(t => t.scenario)
+          ];
+          const qObj = allQ.find(q => q.id === qId);
+          if (!qObj) return;
+          const ok = recordBizAssessment(qObj, idx);
+          const fb = document.getElementById('quiz-fb-' + qId);
+          if (fb) {
+            fb.classList.remove('hidden');
+            fb.className = 'text-xs p-3 rounded-lg border ' + (ok ? 'bg-emerald-500/10 border-emerald-400/35 text-emerald-200' : 'bg-rose-500/10 border-rose-400/35 text-rose-200');
+            fb.textContent = (ok ? 'Correct! ' : 'Mistake logged for retention review. ') + qObj.explanation;
+          }
+          return;
+        }
+
+        if (e.target.closest('#biz-builder-save')) {
+          const val = (document.getElementById('biz-builder-input')?.value || '').trim();
+          if (val.length < 15) { showToast('Write a concrete response (at least 15 characters) to complete this assignment.', 'error'); return; }
+          ensureBizLabState();
+          state.bizLab.assignments[activeBuilderId] = { text: val, submittedAt: todayISO() };
+          saveState();
+          updateBizProgressHeader();
+          renderBizBuilder();
+          showToast('Practical assignment saved — Mastery updated!');
+          return;
+        }
+
+        if (e.target.closest('#biz-builder-ai-critique')) {
+          const mod = BIZ_BUILDER_MODULES.find(m => m.id === activeBuilderId);
+          const val = (document.getElementById('biz-builder-input')?.value || '').trim();
+          openChallengerModal('Act as a strict Business Coach for "' + mod.title + '". Critique my practical assignment below, expose weak assumptions, and give 2 concrete improvements:\n' + (val || '[No draft yet — give me a structured lesson, example, and challenging starter question for ' + mod.title + ']'));
+          return;
+        }
+
+        if (e.target.closest('#biz-strategy-ai-btn')) {
+          const track = BIZ_STRATEGY_TRACKS.find(t => t.id === activeStrategyId);
+          openChallengerModal('Teach me "' + track.title + '" using: 1) Structured explanation, 2) Practical example, 3) A realistic decision-making dilemma that challenges my reasoning (label any hypothetical numbers as illustrative).');
+          return;
+        }
+      });
+
+      document.getElementById('view-business-lab').addEventListener('input', e => {
+        if (e.target.classList.contains('rat-in')) updateRatioLab();
+      });
+
+      document.getElementById('biz-case-ai-btn').addEventListener('click', () => {
+        const c = BIZ_CASE_STUDIES.find(x => x.id === activeCaseId);
+        openChallengerModal('Case Study Deep-Dive on ' + c.name + ' (' + c.period + '). Using only verified public facts (do not invent financial numbers), challenge my understanding of their moat, unit economics, and biggest strategic risk, then ask me 1 sharp diagnostic question.');
+      });
+      document.getElementById('biz-fin-ai-btn').addEventListener('click', () => {
+        openChallengerModal('Act as my Financial Intelligence Coach for "' + activeFinTab + '". Give a crisp structured explanation, one practical real-world application, and a quantitative diagnostic question to test my mastery.');
+      });
+      document.getElementById('biz-sim-ai-btn').addEventListener('click', () => {
+        const price = document.getElementById('biz-price').value;
+        const vCost = document.getElementById('biz-var-cost').value;
+        const fCost = document.getElementById('biz-fixed-cost').value;
+        const otherExp = document.getElementById('biz-other-exp').value;
+        const cac = document.getElementById('biz-cac').value;
+        const churn = document.getElementById('biz-churn').value;
+        openChallengerModal('Stress-test my hypothetical unit economics model: Price $' + price + ', Var Cost $' + vCost + ', Fixed Overhead $' + fCost + ', Other OpEx $' + otherExp + ', CAC $' + cac + ', Monthly Churn ' + churn + '%. Point out the biggest fragility and what assumption is most likely wrong.');
+      });
       document.getElementById('venture-form').addEventListener('submit', e => {
         e.preventDefault();
         state.ventures.unshift({ id: 'ven_' + Date.now(), date: todayISO(), name: document.getElementById('ven-name').value.trim(), hypothesis: document.getElementById('ven-hypothesis').value.trim(), stage: document.getElementById('ven-stage').value });
