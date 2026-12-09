@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070709" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>APEX OS — Personal Intelligence & Development System</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: {
+              950: '#070709',
+              900: '#0C0D11',
+              850: '#111218',
+              800: '#161820',
+              700: '#1F222E',
+            },
+            gold: {
+              200: '#F5E1A4',
+              300: '#EBD07A',
+              400: '#E5C158',
+              500: '#C9A23F',
+              600: '#9A7624',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      background-color: #070709;
+      color: #F4F2EC;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gold-glow {
+      box-shadow: 0 0 28px rgba(229, 193, 88, 0.08), inset 0 1px 0 rgba(229, 193, 88, 0.14);
+    }
+    .gold-card {
+      background: linear-gradient(160deg, rgba(22, 24, 32, 0.92), rgba(12, 13, 17, 0.96));
+      border: 1px solid rgba(229, 193, 88, 0.14);
+    }
+    .gold-card:hover { border-color: rgba(229, 193, 88, 0.28); }
+    .ambient-bg {
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% -10%, rgba(229, 193, 88, 0.12), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 90% 100%, rgba(154, 118, 36, 0.09), transparent 70%);
+    }
+    .nav-active {
+      background: linear-gradient(90deg, rgba(229, 193, 88, 0.16), rgba(229, 193, 88, 0.03));
+      border: 1px solid rgba(229, 193, 88, 0.35);
+      color: #F5E1A4;
+    }
+    .nav-inactive {
+      border: 1px solid transparent;
+      color: #9499A6;
+    }
+    .nav-inactive:hover {
+      background: rgba(255, 255, 255, 0.03);
+      color: #F4F2EC;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #070709; }
+    ::-webkit-scrollbar-thumb { background: rgba(229, 193, 88, 0.22); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(229, 193, 88, 0.42); }
+    .pulse-dot { animation: pulseGold 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    @keyframes pulseGold {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.88); }
+    }
+  </style>
+</head>
+<body class="ambient-bg min-h-screen flex flex-col md:flex-row selection:bg-gold-400/30 selection:text-gold-200">
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-obsidian-900/95 border-r border-gold-400/15 backdrop-blur-xl z-30">
+    <div class="p-4 flex items-center gap-3 border-b border-white/5">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400/30 to-gold-600/10 border border-gold-400/40 flex items-center justify-center gold-glow">
+        <i data-lucide="compass" class="w-5 h-5 text-gold-400"></i>
+      </div>
+      <div>
+        <div class="font-bold tracking-wider text-sm text-gold-200">APEX OS</div>
+        <div class="text-[11px] text-slate-400">Full 8-Module Suite · $0</div>
+      </div>
+    </div>
+
+    <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Main Navigation">
+      <button type="button" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+        <span>Command Center</span>
+      </button>
+
+      <div class="pt-2.5 pb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-500">Core Modules</div>
+      <button type="button" data-nav="brain-gym" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+        <span>01 · Brain Gym</span>
+        <span id="sidebar-gym-rating" class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-gold-400/10 text-gold-300">0%</span>
+      </button>
+      <button type="button" data-nav="second-brain" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="network" class="w-4 h-4"></i>
+        <span>02 · Second Brain</span>
+        <span id="sidebar-note-count" class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-400">0</span>
+      </button>
+      <button type="button" data-nav="decision-lab" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="scale" class="w-4 h-4"></i>
+        <span>03 · Decision Lab</span>
+        <span id="sidebar-decision-count" class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-400">0</span>
+      </button>
+      <button type="button" data-nav="skill-academy" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+        <span>04 · Skill Academy</span>
+      </button>
+      <button type="button" data-nav="research-lab" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="microscope" class="w-4 h-4"></i>
+        <span>05 · Research Lab</span>
+      </button>
+      <button type="button" data-nav="self-mastery" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="flame" class="w-4 h-4"></i>
+        <span>06 · Self-Mastery</span>
+        <span id="sidebar-habit-progress" class="ml-auto text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-400">0/0</span>
+      </button>
+      <button type="button" data-nav="business-lab" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="briefcase" class="w-4 h-4"></i>
+        <span>07 · Business Lab</span>
+      </button>
+      <button type="button" data-nav="life-analytics" class="nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>08 · Life Analytics</span>
+      </button>
+
+      <div class="pt-3 mt-2 border-t border-white/5">
+        <button type="button" id="open-challenger-sidebar" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-gold-300 bg-gold-400/10 border border-gold-400/25 hover:bg-gold-400/15 transition-all">
+          <i data-lucide="swords" class="w-4 h-4"></i>
+          <span>Socratic AI Challenger</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="p-3 border-t border-white/5 space-y-2">
+      <button type="button" id="open-settings-sidebar" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium text-slate-300 hover:bg-white/5 transition-all">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-gold-400"></i>
+        <span>API Keys &amp; Backup</span>
+      </button>
+      <div class="px-3 py-1.5 rounded-xl bg-obsidian-950/70 border border-white/5 flex items-center gap-2 text-[11px] text-slate-400">
+        <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-gold-400 pulse-dot"></span>
+        <span id="ai-status-label" class="truncate">Local Socratic Engine ($0)</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="flex-1 md:pl-64 flex flex-col min-h-screen pb-20 md:pb-6">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-20 bg-obsidian-950/85 backdrop-blur-xl border-b border-white/5 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="open-mobile-drawer" class="md:hidden w-8 h-8 rounded-lg bg-gold-400/15 border border-gold-400/35 flex items-center justify-center shrink-0" aria-label="Open All Modules">
+          <i data-lucide="menu" class="w-4 h-4 text-gold-400"></i>
+        </button>
+        <div class="min-w-0">
+          <h1 id="page-title" class="text-base sm:text-lg font-semibold text-white truncate">Command Center</h1>
+          <p id="page-subtitle" class="text-xs text-slate-400 truncate">Your private, $0/month personal intelligence OS</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="open-challenger-top" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gold-400/15 text-gold-200 border border-gold-400/30 hover:bg-gold-400/25 transition-all">
+          <i data-lucide="swords" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Challenge Me</span>
+        </button>
+        <button type="button" id="open-settings-top" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-obsidian-800 text-slate-300 border border-white/10 hover:border-gold-400/30 transition-all" aria-label="Settings and API">
+          <i data-lucide="settings" class="w-3.5 h-3.5 text-gold-400"></i>
+          <span class="hidden sm:inline">API &amp; Backup</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="flex-1 px-4 sm:px-6 py-5 max-w-6xl w-full mx-auto">
+
+      <!-- ==================== VIEW 0: COMMAND CENTER ==================== -->
+      <section id="view-dashboard" class="view-section space-y-5">
+        <form id="quick-capture-form" class="gold-card rounded-2xl p-4 sm:p-5 gold-glow">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <label for="quick-capture-title" class="text-xs font-semibold uppercase tracking-wider text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+              Quick Capture to Second Brain
+            </label>
+            <span class="text-[11px] text-slate-400">Use <code class="text-gold-300">[[Note]]</code> to auto-link</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <input id="quick-capture-title" type="text" placeholder="Concept or note title..." class="sm:col-span-4 bg-obsidian-950/90 border border-white/10 focus:border-gold-400/60 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500" required />
+            <input id="quick-capture-body" type="text" placeholder="Core idea, insight, or [[link]]..." class="sm:col-span-5 bg-obsidian-950/90 border border-white/10 focus:border-gold-400/60 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500" required />
+            <input id="quick-capture-tag" type="text" placeholder="#subject" class="sm:col-span-2 bg-obsidian-950/90 border border-white/10 focus:border-gold-400/60 focus:outline-none rounded-xl px-3 py-2.5 text-sm text-gold-200 placeholder-slate-500" />
+            <button type="submit" class="sm:col-span-1 bg-gradient-to-r from-gold-400 to-gold-500 hover:from-gold-300 hover:to-gold-400 text-obsidian-950 font-semibold text-sm rounded-xl px-3 py-2.5 transition-all flex items-center justify-center" aria-label="Save quick capture">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </form>
+
+        <!-- KPI Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="gold-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+              <span>Knowledge Nodes</span>
+              <i data-lucide="network" class="w-4 h-4 text-gold-400"></i>
+            </div>
+            <div id="kpi-notes" class="text-2xl font-bold text-white font-mono">0</div>
+            <div id="kpi-links" class="text-[11px] text-gold-300 mt-0.5">0 active connections</div>
+          </div>
+          <div class="gold-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+              <span>Reasoning Mastery</span>
+              <i data-lucide="brain-circuit" class="w-4 h-4 text-gold-400"></i>
+            </div>
+            <div id="kpi-mastery" class="text-2xl font-bold text-white font-mono">0%</div>
+            <div id="kpi-weakest" class="text-[11px] text-slate-400 mt-0.5 truncate">Weakest: —</div>
+          </div>
+          <div class="gold-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+              <span>Today's Execution</span>
+              <i data-lucide="flame" class="w-4 h-4 text-gold-400"></i>
+            </div>
+            <div id="kpi-execution" class="text-2xl font-bold text-white font-mono">0%</div>
+            <div id="kpi-streak" class="text-[11px] text-gold-300 mt-0.5">0 completed today</div>
+          </div>
+          <div class="gold-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400 mb-1.5">
+              <span>Deep Focus</span>
+              <i data-lucide="timer" class="w-4 h-4 text-gold-400"></i>
+            </div>
+            <div id="kpi-focus-mins" class="text-2xl font-bold text-white font-mono">0m</div>
+            <div id="kpi-decisions-sub" class="text-[11px] text-slate-400 mt-0.5">0 decisions tracked</div>
+          </div>
+        </div>
+
+        <!-- 8-Module Quick Launch Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" data-nav="brain-gym" class="gold-card rounded-xl p-3 text-left transition-all">
+            <div class="text-[10px] font-mono text-gold-400">01</div>
+            <div class="text-xs font-semibold text-white">Brain Gym</div>
+            <div class="text-[11px] text-slate-400">Reasoning &amp; logic</div>
+          </button>
+          <button type="button" data-nav="second-brain" class="gold-card rounded-xl p-3 text-left transition-all">
+            <div class="text-[10px] font-mono text-gold-400">02</div>
+            <div class="text-xs font-semibold text-white">Second Brain</div>
+            <div class="text-[11px] text-slate-400">Knowledge graph</div>
+          </button>
+          <button type="button" data-nav="decision-lab" class="gold-card rounded-xl p-3 text-left transition-all">
+            <div class="text-[10px] font-mono text-gold-400">03</div>
+            <div class="text-xs font-semibold text-white">Decision Lab</div>
+            <div class="text-[11px] text-slate-400">Pre-mortems &amp; bets</div>
+          </button>
+          <button type="button" data-nav="skill-academy" class="gold-card rounded-xl p-3 text-left transition-all">
+            <div class="text-[10px] font-mono text-gold-400">04</div>
+            <div class="text-xs font-semibold text-white">Skill Academy</div>
+            <div class="text-[11px] text-slate-400">Practical mastery</div>
+          </button>
+          <button type="button" data-nav="research-lab" class="gold-card rounded-xl p-3 text-left transition-all">
+            <div class="text-[10px] font-mono text-gold-400">05</div>
+            <div class="text-xs font-semibold text-white">Research Lab</div>
+            <div class="text-[11px] text-slate-400">Traceable sources</div>
+          </button>
+          <button type="button" data-nav="self-mastery" class="gold-card rounded-xl p-3 text-left transition-all">
+            <div class="text-[10px] font-mono text-gold-400">06</div>
+            <div class="text-xs font-semibold text-white">Self-Mastery</div>
+            <div class="text-[11px] text-slate-400">Habits &amp; focus</div>
+          </button>
+          <button type="button" data-nav="business-lab" class="gold-card rounded-xl p-3 text-left transition-all">
+            <div class="text-[10px] font-mono text-gold-400">07</div>
+            <div class="text-xs font-semibold text-white">Business Lab</div>
+            <div class="text-[11px] text-slate-400">Ventures &amp; math</div>
+          </button>
+          <button type="button" data-nav="life-analytics" class="gold-card rounded-xl p-3 text-left transition-all">
+            <div class="text-[10px] font-mono text-gold-400">08</div>
+            <div class="text-xs font-semibold text-white">Life Analytics</div>
+            <div class="text-[11px] text-slate-400">Performance engine</div>
+          </button>
+        </div>
+
+        <!-- Dashboard Main Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="gold-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-sm font-semibold text-white">Knowledge Constellation</h2>
+                  <p class="text-xs text-slate-400">Live network of your linked concepts across subjects</p>
+                </div>
+                <button type="button" data-nav-jump="second-brain" class="text-xs text-gold-300 hover:text-gold-200 inline-flex items-center gap-1 font-medium">
+                  <span>Open Graph</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="relative h-56 rounded-xl bg-obsidian-950/90 border border-white/5 overflow-hidden">
+                <canvas id="mini-graph-canvas" class="w-full h-full block"></canvas>
+              </div>
+            </div>
+
+            <div class="gold-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-gold-300 mb-1">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    Adaptive Intelligence Queue
+                  </div>
+                  <h2 id="dash-adaptive-title" class="text-sm font-semibold text-white">Target Your Weakest Reasoning Domain</h2>
+                  <p id="dash-adaptive-desc" class="text-xs text-slate-400 mt-1">Complete a 60-second reasoning drill to calibrate your cognitive profile.</p>
+                </div>
+                <button type="button" id="dash-start-adaptive" class="shrink-0 bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-xs font-semibold px-3.5 py-2 rounded-xl transition-all">
+                  Train Now
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-5">
+            <div class="gold-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-semibold text-white">Today's Execution</h2>
+                <button type="button" data-nav-jump="self-mastery" class="text-xs text-gold-300 hover:text-gold-200 font-medium">Manage</button>
+              </div>
+              <div id="dash-habits-list" class="space-y-2"></div>
+            </div>
+
+            <div class="gold-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="activity" class="w-4 h-4 text-gold-400"></i>
+                  <h2 class="text-sm font-semibold text-white">Personal Performance Pulse</h2>
+                </div>
+                <button type="button" data-nav="life-analytics" class="text-xs text-gold-300 hover:text-gold-200">Full View</button>
+              </div>
+              <div id="dash-performance-insights" class="space-y-2 text-xs text-slate-300"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 1: BRAIN GYM ==================== -->
+      <section id="view-brain-gym" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="gym-domain-cards"></div>
+
+        <div class="gold-card rounded-2xl p-5 sm:p-6 gold-glow">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-white/5">
+            <div>
+              <span id="gym-drill-domain" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-gold-400/15 text-gold-300 border border-gold-400/30">Adaptive Queue</span>
+              <h2 id="gym-drill-title" class="text-base sm:text-lg font-bold text-white mt-1.5">Loading Reasoning Scenario...</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="gym-ai-drill-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-obsidian-800 text-gold-300 border border-gold-400/25 hover:bg-gold-400/15 transition-all">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                <span>AI Custom Drill</span>
+              </button>
+              <button type="button" id="gym-next-adaptive" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold-400 hover:bg-gold-300 text-obsidian-950 transition-all">
+                <span>Next Adaptive</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          <p id="gym-drill-prompt" class="text-sm sm:text-base text-slate-200 leading-relaxed mb-5"></p>
+
+          <div class="mb-5 p-3.5 rounded-xl bg-obsidian-950/75 border border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-medium text-gold-200">Confidence Calibration</div>
+              <div class="text-[11px] text-slate-400">Set your certainty before locking your answer to detect overconfidence.</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <input id="gym-confidence-slider" type="range" min="50" max="100" step="5" value="75" class="w-36 accent-gold-400" />
+              <span id="gym-confidence-val" class="font-mono text-sm font-bold text-gold-300 w-10 text-right">75%</span>
+            </div>
+          </div>
+
+          <div id="gym-options-list" class="grid grid-cols-1 gap-2.5"></div>
+
+          <div id="gym-feedback-box" class="hidden mt-5 p-4 rounded-xl border">
+            <div id="gym-feedback-header" class="text-sm font-bold mb-1"></div>
+            <p id="gym-feedback-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            <div id="gym-feedback-calibration" class="mt-2 text-xs font-mono text-gold-300"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 2: SECOND BRAIN ==================== -->
+      <section id="view-second-brain" class="view-section hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-2 bg-obsidian-900 p-1 rounded-xl border border-white/10 w-fit">
+            <button type="button" id="sb-tab-notes" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-all">Notes &amp; Editor</button>
+            <button type="button" id="sb-tab-graph" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all">Knowledge Graph</button>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="relative flex-1 sm:flex-initial">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="sb-search" type="text" placeholder="Search notes or #tags..." class="w-full sm:w-52 bg-obsidian-900 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500" />
+            </div>
+            <button type="button" id="sb-find-connections" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-gold-400/15 text-gold-200 border border-gold-400/30 hover:bg-gold-400/25 transition-all">
+              <i data-lucide="git-merge" class="w-3.5 h-3.5"></i>
+              <span>Suggest Links</span>
+            </button>
+            <button type="button" id="sb-new-note" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-gold-400 hover:bg-gold-300 text-obsidian-950 transition-all">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>New Note</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="sb-suggestions-panel" class="hidden gold-card rounded-2xl p-4 border-gold-400/30">
+          <div class="flex items-center justify-between mb-2">
+            <div class="text-xs font-semibold text-gold-300 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+              Knowledge Connection Engine — Suggested Cross-Subject Links
+            </div>
+            <button type="button" id="sb-close-suggestions" class="text-slate-400 hover:text-white text-xs">Dismiss</button>
+          </div>
+          <div id="sb-suggestions-list" class="space-y-2"></div>
+        </div>
+
+        <div id="sb-notes-pane" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 gold-card rounded-2xl p-3 flex flex-col max-h-[540px]">
+            <div id="sb-tag-filters" class="flex items-center gap-1.5 flex-wrap pb-2.5 mb-2.5 border-b border-white/5"></div>
+            <div id="sb-notes-list" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
+          </div>
+
+          <div class="lg:col-span-8 gold-card rounded-2xl p-4 sm:p-5 flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <input id="note-editor-title" type="text" placeholder="Note Title" class="flex-1 bg-transparent text-lg font-bold text-white focus:outline-none border-b border-transparent focus:border-gold-400/40 pb-1" />
+              <button type="button" id="note-delete-btn" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-all" aria-label="Delete Note">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+              <input id="note-editor-tags" type="text" placeholder="Tags (comma separated)" class="bg-obsidian-950/80 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-gold-200 placeholder-slate-500" />
+              <input id="note-editor-source" type="text" placeholder="Traceable source URL or reference" class="bg-obsidian-950/80 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3 py-1.5 text-xs text-slate-300 placeholder-slate-500" />
+            </div>
+            <textarea id="note-editor-body" rows="10" placeholder="Write your synthesis here. Link notes with [[Exact Note Title]]..." class="flex-1 w-full bg-obsidian-950/80 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl p-3.5 text-sm text-slate-200 leading-relaxed placeholder-slate-500 resize-none"></textarea>
+            <div class="mt-3 pt-3 border-t border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div id="note-backlinks" class="flex items-center gap-1.5 flex-wrap text-xs text-slate-400"></div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="note-challenge-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-obsidian-800 text-gold-300 border border-gold-400/25 hover:bg-gold-400/15 transition-all">Challenge This Note</button>
+                <button type="button" id="note-save-btn" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-gold-400 hover:bg-gold-300 text-obsidian-950 transition-all">Save Note</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="sb-graph-pane" class="hidden gold-card rounded-2xl p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Interactive Knowledge Graph</h2>
+              <p class="text-xs text-slate-400">Drag nodes to explore clusters · Click any node to open it in the editor</p>
+            </div>
+            <button type="button" id="graph-recenter-btn" class="px-3 py-1.5 rounded-lg text-xs bg-obsidian-800 border border-white/10 text-slate-300 hover:border-gold-400/40">Reset Layout</button>
+          </div>
+          <div class="relative h-[460px] rounded-xl bg-obsidian-950 border border-white/5 overflow-hidden">
+            <canvas id="full-graph-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+            <div id="graph-tooltip" class="hidden pointer-events-none absolute px-3 py-1.5 rounded-lg bg-obsidian-900/95 border border-gold-400/40 text-xs text-gold-200 shadow-xl"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: DECISION LAB ==================== -->
+      <section id="view-decision-lab" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form id="decision-form" class="lg:col-span-5 gold-card rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white">Log High-Stakes Decision</h2>
+              <span class="text-[11px] text-gold-300 font-mono">Pre-Mortem Ready</span>
+            </div>
+            <input id="dec-title" type="text" placeholder="Decision title (e.g. Deploy APEX OS on GitHub Pages)" class="w-full bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500" required />
+            <textarea id="dec-assumptions" rows="2" placeholder="Key assumptions that must hold true..." class="w-full bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500" required></textarea>
+            <textarea id="dec-premortem" rows="2" placeholder="Pre-mortem: If this fails in 90 days, why did it fail?" class="w-full bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500" required></textarea>
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <label for="dec-confidence" class="text-xs text-slate-400">Confidence</label>
+              <div class="flex items-center gap-2">
+                <input id="dec-confidence" type="range" min="50" max="100" step="5" value="70" class="w-32 accent-gold-400" />
+                <span id="dec-confidence-val" class="font-mono text-xs font-bold text-gold-300 w-9 text-right">70%</span>
+              </div>
+            </div>
+            <button type="submit" class="w-full bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs py-2.5 rounded-xl transition-all">Save Decision Entry</button>
+          </form>
+
+          <div class="lg:col-span-7 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-white">Decision Journal</h2>
+              <div class="flex gap-1.5">
+                <button type="button" data-dec-filter="all" class="dec-filter-btn px-2.5 py-1 rounded-lg text-[11px] bg-gold-400/20 text-gold-200 border border-gold-400/30">All</button>
+                <button type="button" data-dec-filter="pending" class="dec-filter-btn px-2.5 py-1 rounded-lg text-[11px] bg-obsidian-900 text-slate-400 border border-white/10">Pending</button>
+                <button type="button" data-dec-filter="reviewed" class="dec-filter-btn px-2.5 py-1 rounded-lg text-[11px] bg-obsidian-900 text-slate-400 border border-white/10">Reviewed</button>
+              </div>
+            </div>
+            <div id="decision-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: SKILL ACADEMY ==================== -->
+      <section id="view-skill-academy" class="view-section hidden space-y-5">
+        <form id="skill-form" class="gold-card rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <input id="skill-name" type="text" placeholder="Skill to master (e.g. Systems Design, Price Action, Python)..." class="sm:col-span-4 bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500" required />
+          <input id="skill-bottleneck" type="text" placeholder="Current bottleneck or weak spot..." class="sm:col-span-5 bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500" required />
+          <input id="skill-target-hrs" type="number" min="1" max="1000" value="20" placeholder="Goal hrs" class="sm:col-span-1 bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-2.5 py-2 text-xs text-gold-200 font-mono" />
+          <button type="submit" class="sm:col-span-2 bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs py-2 px-3 rounded-xl transition-all">Add Skill Track</button>
+        </form>
+
+        <div id="skills-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </section>
+
+      <!-- ==================== VIEW 5: RESEARCH LAB ==================== -->
+      <section id="view-research-lab" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form id="research-form" class="lg:col-span-5 gold-card rounded-2xl p-4 sm:p-5 space-y-3 h-fit">
+            <div>
+              <h2 class="text-sm font-semibold text-white">New Deep Investigation</h2>
+              <p class="text-[11px] text-slate-400">Traceable sources are required for every factual claim.</p>
+            </div>
+            <input id="res-question" type="text" placeholder="Research question..." class="w-full bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500" required />
+            <textarea id="res-hypothesis" rows="2" placeholder="Working hypothesis / synthesis..." class="w-full bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500" required></textarea>
+            <textarea id="res-counter" rows="2" placeholder="Counter-evidence or what would falsify this?" class="w-full bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500" required></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input id="res-source-title" type="text" placeholder="Primary source title *" class="bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3 py-2 text-xs text-gold-200 placeholder-slate-500" required />
+              <input id="res-source-url" type="url" placeholder="https://source-url.com *" class="bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3 py-2 text-xs text-slate-300 placeholder-slate-500" required />
+            </div>
+            <button type="submit" class="w-full bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs py-2.5 rounded-xl transition-all">Save Investigation</button>
+          </form>
+
+          <div class="lg:col-span-7 space-y-3">
+            <h2 class="text-sm font-semibold text-white">Active Investigations</h2>
+            <div id="research-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 6: SELF-MASTERY ==================== -->
+      <section id="view-self-mastery" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-4">
+            <div class="gold-card rounded-2xl p-4 sm:p-5">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-sm font-semibold text-white">Daily Execution Habits</h2>
+                  <p class="text-xs text-slate-400">Build consistency and feed your Personal Performance Engine</p>
+                </div>
+                <span id="mastery-score-badge" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-gold-400/15 text-gold-300 border border-gold-400/30">0% Today</span>
+              </div>
+
+              <form id="add-habit-form" class="flex flex-col sm:flex-row gap-2 mb-4">
+                <input id="new-habit-name" type="text" placeholder="Add a daily habit (e.g. 30m Deep Reading)..." class="flex-1 bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500" required />
+                <select id="new-habit-category" class="bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3 py-2 text-xs text-slate-200">
+                  <option value="Cognition">Cognition</option>
+                  <option value="Execution">Execution</option>
+                  <option value="Health">Health</option>
+                  <option value="Skill">Skill</option>
+                </select>
+                <button type="submit" class="bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs px-4 py-2 rounded-xl transition-all">Add</button>
+              </form>
+
+              <div id="mastery-habits-list" class="space-y-2.5"></div>
+            </div>
+
+            <div class="gold-card rounded-2xl p-4 sm:p-5">
+              <h2 class="text-sm font-semibold text-white mb-1">Daily Execution Reflection</h2>
+              <p class="text-xs text-slate-400 mb-3">Log one win and one friction point to spot recurring execution patterns.</p>
+              <form id="reflection-form" class="space-y-2.5">
+                <input id="reflection-win" type="text" placeholder="Key win or breakthrough today..." class="w-full bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500" required />
+                <input id="reflection-friction" type="text" placeholder="Main friction or distraction that slowed you down..." class="w-full bg-obsidian-950/90 border border-white/10 focus:border-gold-400/50 focus:outline-none rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500" required />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-gold-400/20 text-gold-200 border border-gold-400/30 text-xs font-semibold transition-all">Log Reflection</button>
+              </form>
+              <div id="reflection-history" class="mt-4 space-y-2 max-h-48 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-4">
+            <div class="gold-card rounded-2xl p-5 sm:p-6 text-center gold-glow">
+              <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-widest text-gold-300 mb-2">
+                <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                Deep Work Protocol
+              </div>
+              <div id="focus-timer-display" class="text-5xl sm:text-6xl font-mono font-bold text-white tracking-tight my-4">25:00</div>
+              <div class="flex items-center justify-center gap-2 mb-5">
+                <button type="button" data-timer-mins="15" class="timer-preset px-2.5 py-1 rounded-lg text-xs bg-obsidian-800 text-slate-300 border border-white/10 hover:border-gold-400/40">15m</button>
+                <button type="button" data-timer-mins="25" class="timer-preset px-2.5 py-1 rounded-lg text-xs bg-gold-400/20 text-gold-200 border border-gold-400/40">25m</button>
+                <button type="button" data-timer-mins="45" class="timer-preset px-2.5 py-1 rounded-lg text-xs bg-obsidian-800 text-slate-300 border border-white/10 hover:border-gold-400/40">45m</button>
+                <button type="button" data-timer-mins="60" class="timer-preset px-2.5 py-1 rounded-lg text-xs bg-obsidian-800 text-slate-300 border border-white/10 hover:border-gold-400/40">60m</button>
+              </div>
+              <div class="flex items-center justify-center gap-2.5">
+                <button type="button" id="focus-start-btn" class="px-5 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs transition-all">Start Focus</button>
+                <button type="button" id="focus-reset-btn" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-white/10 text-xs font-medium transition-all">Reset</button>
+              </div>
+              <div class="mt-4 pt-4 border-t border-white/5 text-xs text-slate-400">
+                Total Deep Work Logged: <span id="focus-total-logged" class="font-mono text-gold-300 font-semibold">0 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 7: BUSINESS LAB ==================== -->
+      <section id="view-business-lab" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Unit Economics Calculator -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-semibold text-white">Unit Economics Sandbox</h2>
+                <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-gold-400/15 text-gold-300">Live Math</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5 text-xs">
+                <div>
+                  <label for="biz-price" class="block text-slate-400 mb-1">Unit Price ($)</label>
+                  <input id="biz-price" type="number" min="0" step="0.5" value="19" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                </div>
+                <div>
+                  <label for="biz-var-cost" class="block text-slate-400 mb-1">Variable Cost ($)</label>
+                  <input id="biz-var-cost" type="number" min="0" step="0.5" value="2" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                </div>
+                <div>
+                  <label for="biz-fixed-cost" class="block text-slate-400 mb-1">Monthly Fixed ($)</label>
+                  <input id="biz-fixed-cost" type="number" min="0" step="1" value="0" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                </div>
+                <div>
+                  <label for="biz-units" class="block text-slate-400 mb-1">Monthly Sales</label>
+                  <input id="biz-units" type="number" min="0" step="1" value="25" class="w-full bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 font-mono text-white" />
+                </div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-white/5 text-center">
+                <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                  <div class="text-[10px] text-slate-400">Gross Margin</div>
+                  <div id="biz-margin-out" class="text-sm font-bold font-mono text-gold-300">0%</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                  <div class="text-[10px] text-slate-400">Net / Month</div>
+                  <div id="biz-profit-out" class="text-sm font-bold font-mono text-emerald-300">$0</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-obsidian-950/80 border border-white/5">
+                  <div class="text-[10px] text-slate-400">Break-Even</div>
+                  <div id="biz-breakeven-out" class="text-sm font-bold font-mono text-white">0</div>
+                </div>
+              </div>
+            </div>
+
+            <form id="venture-form" class="gold-card rounded-2xl p-4 sm:p-5 space-y-2.5">
+              <h2 class="text-sm font-semibold text-white">Add Venture / Experiment</h2>
+              <input id="ven-name" type="text" placeholder="Project or offer name..." class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white placeholder-slate-500" required />
+              <textarea id="ven-hypothesis" rows="2" placeholder="Lean hypothesis &amp; zero-cost distribution channel..." class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-slate-200 placeholder-slate-500" required></textarea>
+              <select id="ven-stage" class="w-full bg-obsidian-950/90 border border-white/10 rounded-xl px-3 py-2 text-xs text-slate-200">
+                <option value="Idea">Stage: Idea</option>
+                <option value="Testing">Stage: Testing</option>
+                <option value="Validated">Stage: Validated</option>
+                <option value="Paused">Stage: Paused</option>
+              </select>
+              <button type="submit" class="w-full bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs py-2.5 rounded-xl transition-all">Save Experiment</button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-7 space-y-3">
+            <h2 class="text-sm font-semibold text-white">Venture Pipeline</h2>
+            <div id="ventures-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 8: LIFE ANALYTICS ==================== -->
+      <section id="view-life-analytics" class="view-section hidden space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="gold-card rounded-2xl p-4 sm:p-5">
+            <h2 class="text-sm font-semibold text-white mb-1">Cognitive Mastery Profile</h2>
+            <p class="text-xs text-slate-400 mb-3">Live Adaptive Intelligence scores across reasoning domains</p>
+            <div class="relative h-64">
+              <canvas id="analytics-mastery-chart"></canvas>
+            </div>
+          </div>
+          <div class="gold-card rounded-2xl p-4 sm:p-5">
+            <h2 class="text-sm font-semibold text-white mb-1">OS Output Across Modules</h2>
+            <p class="text-xs text-slate-400 mb-3">Cross-module activity balance in your local database</p>
+            <div class="relative h-64">
+              <canvas id="analytics-output-chart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="gold-card rounded-2xl p-5">
+          <div class="flex items-center gap-2 mb-3">
+            <i data-lucide="cpu" class="w-4 h-4 text-gold-400"></i>
+            <h2 class="text-sm font-semibold text-white">Personal Performance Engine — Recurring Pattern Diagnostics</h2>
+          </div>
+          <div id="analytics-diagnostics" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 bg-obsidian-900/95 backdrop-blur-xl border-t border-gold-400/15 z-30 grid grid-cols-5 px-1 py-1.5" aria-label="Mobile Navigation">
+    <button type="button" data-nav="dashboard" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[10px] font-medium">
+      <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      <span>Home</span>
+    </button>
+    <button type="button" data-nav="brain-gym" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[10px] font-medium">
+      <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+      <span>Gym</span>
+    </button>
+    <button type="button" data-nav="second-brain" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[10px] font-medium">
+      <i data-lucide="network" class="w-4 h-4"></i>
+      <span>Brain</span>
+    </button>
+    <button type="button" data-nav="self-mastery" class="mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[10px] font-medium">
+      <i data-lucide="flame" class="w-4 h-4"></i>
+      <span>Mastery</span>
+    </button>
+    <button type="button" id="open-mobile-drawer-bottom" class="flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[10px] font-medium text-gold-300">
+      <i data-lucide="grid" class="w-4 h-4"></i>
+      <span>All 8</span>
+    </button>
+  </nav>
+
+  <!-- Mobile All-Modules Drawer -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
+    <div class="gold-card rounded-2xl w-full max-w-md p-4 space-y-3 border-gold-400/35">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold text-gold-200">APEX OS — All 8 Modules</span>
+        <button type="button" id="close-mobile-drawer" class="p-1.5 rounded-lg text-slate-400 hover:text-white">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-drawer-nav="dashboard" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 text-left text-xs text-white font-medium">Command Center</button>
+        <button type="button" data-drawer-nav="brain-gym" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 text-left text-xs text-white font-medium">01 · Brain Gym</button>
+        <button type="button" data-drawer-nav="second-brain" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 text-left text-xs text-white font-medium">02 · Second Brain</button>
+        <button type="button" data-drawer-nav="decision-lab" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 text-left text-xs text-white font-medium">03 · Decision Lab</button>
+        <button type="button" data-drawer-nav="skill-academy" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 text-left text-xs text-white font-medium">04 · Skill Academy</button>
+        <button type="button" data-drawer-nav="research-lab" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 text-left text-xs text-white font-medium">05 · Research Lab</button>
+        <button type="button" data-drawer-nav="self-mastery" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 text-left text-xs text-white font-medium">06 · Self-Mastery</button>
+        <button type="button" data-drawer-nav="business-lab" class="p-3 rounded-xl bg-obsidian-950 border border-white/10 text-left text-xs text-white font-medium">07 · Business Lab</button>
+        <button type="button" data-drawer-nav="life-analytics" class="col-span-2 p-3 rounded-xl bg-gold-400/15 border border-gold-400/35 text-left text-xs text-gold-200 font-semibold">08 · Life Analytics (Performance Engine)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SOCRATIC AI CHALLENGER ==================== -->
+  <div id="challenger-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="gold-card rounded-2xl w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden border-gold-400/35">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-gold-200 flex items-center gap-2">
+            <i data-lucide="swords" class="w-4 h-4 text-gold-400"></i>
+            Socratic AI Challenger
+          </h3>
+          <p class="text-[11px] text-slate-400">Challenges assumptions &amp; demands traceable evidence.</p>
+        </div>
+        <button type="button" id="close-challenger-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="challenger-messages" class="flex-1 overflow-y-auto p-4 space-y-3 text-xs sm:text-sm"></div>
+      <form id="challenger-form" class="p-3.5 border-t border-white/10 flex gap-2">
+        <input id="challenger-input" type="text" placeholder="Enter a belief, plan, or decision to stress-test..." class="flex-1 bg-obsidian-950 border border-white/10 focus:border-gold-400/60 focus:outline-none rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500" required />
+        <button type="submit" id="challenger-submit" class="px-4 py-2.5 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold text-xs transition-all">Test</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SETTINGS & FREE AI / BACKUP ==================== -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="gold-card rounded-2xl w-full max-w-lg max-h-[88vh] overflow-y-auto border-gold-400/35">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-white">APEX OS Settings ($0/Month Setup)</h3>
+          <p class="text-[11px] text-slate-400">API keys and data stay strictly inside your browser.</p>
+        </div>
+        <button type="button" id="close-settings-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-5 text-xs">
+        <div class="space-y-3">
+          <div class="font-semibold text-gold-300 uppercase tracking-wider text-[11px]">Optional Free AI API (BYOK)</div>
+          <p class="text-slate-400 leading-relaxed">Works 100% locally without a key. Plug in a free-tier key from Google AI Studio (Gemini), Groq, or OpenRouter whenever you're ready for live AI drills and critiques.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="settings-ai-provider" class="bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 text-slate-200">
+              <option value="local">Local Engine ($0)</option>
+              <option value="gemini">Gemini Free API</option>
+              <option value="groq">Groq Free API</option>
+              <option value="openrouter">OpenRouter Free</option>
+            </select>
+            <input id="settings-ai-key" type="password" placeholder="Paste your free API key..." class="sm:col-span-2 bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-500" />
+          </div>
+          <button type="button" id="settings-save-ai" class="px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold transition-all">Save AI Configuration</button>
+        </div>
+
+        <div class="pt-4 border-t border-white/10 space-y-3">
+          <div class="font-semibold text-gold-300 uppercase tracking-wider text-[11px]">Private Local-First Backup</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="settings-export-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-white border border-white/10">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-gold-400"></i>
+              <span>Export JSON Backup</span>
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-white border border-white/10 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5 text-gold-400"></i>
+              <span>Import JSON</span>
+              <input id="settings-import-input" type="file" accept=".json,application/json" class="hidden" />
+            </label>
+            <button type="button" id="settings-reset-btn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset Starter Data</span>
+            </button>
+          </div>
+          <div id="reset-confirm-box" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between gap-2">
+            <span class="text-rose-200">Reset all 8 modules to starter data?</span>
+            <div class="flex gap-2">
+              <button type="button" id="reset-cancel-btn" class="px-2.5 py-1 rounded-lg bg-obsidian-900 text-slate-300">Cancel</button>
+              <button type="button" id="reset-confirm-btn" class="px-2.5 py-1 rounded-lg bg-rose-500 text-white font-semibold">Confirm</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-5 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'apex_os_full_v1';
+
+      const DRILL_BANK = [
+        {
+          id: 'd1', domain: 'Logical Fallacies', title: 'The Successful Dropout Argument',
+          prompt: 'A founder argues: "Bill Gates and Steve Jobs dropped out of college and built trillion-dollar companies. Therefore, dropping out of university gives you an edge in entrepreneurship." What is the primary logical flaw?',
+          options: [
+            'Survivorship bias — ignoring thousands of dropouts who failed while focusing only on rare winners.',
+            'Ad hominem — attacking the character of university graduates.',
+            'Slippery slope — assuming one dropout leads to total academic collapse.',
+            'Circular reasoning — using the conclusion as the premise.'
+          ],
+          correctIndex: 0,
+          explanation: 'Survivorship bias distorts probability by sampling only visible winners. Evaluating the true base rate requires comparing outcomes across all dropouts versus all graduates.'
+        },
+        {
+          id: 'd2', domain: 'Logical Fallacies', title: 'The Escalating Commitment Trap',
+          prompt: 'You already spent 14 hours building a tool that turns out to be slower than a free alternative. You think: "If I abandon it now, those 14 hours were wasted, so I should spend 10 more hours finishing it." Which flaw is driving this?',
+          options: [
+            'Straw man fallacy',
+            'Sunk cost fallacy — letting irrecoverable past effort dictate future allocation.',
+            'False equivalence — comparing two unrelated tools.',
+            'Appeal to authority — trusting your own past judgment blindly.'
+          ],
+          correctIndex: 1,
+          explanation: 'Past time is already spent regardless of what you do next. Rational decisions weigh only marginal future cost against marginal future value.'
+        },
+        {
+          id: 'd3', domain: 'Logical Fallacies', title: 'The Binary Strategy Trap',
+          prompt: 'During a planning review, someone says: "Either we launch with every possible integration on Day 1, or this platform is pointless." What fallacy is being used?',
+          options: [
+            'Post hoc ergo propter hoc',
+            'False dilemma (bifurcation) — presenting two extremes while hiding viable middle paths.',
+            'Appeal to novelty',
+            'Hasty generalization'
+          ],
+          correctIndex: 1,
+          explanation: 'A false dilemma artificially collapses a spectrum of options (such as shipping a lean core and iterating) into only two extremes.'
+        },
+        {
+          id: 'd4', domain: 'Probabilistic Thinking', title: 'Base Rate Neglect in Diagnostics',
+          prompt: 'A rare market crash signal occurs only 1% of trading days. An indicator detects real crashes 90% of the time, but also gives a false alarm 10% of the time on normal days. If the indicator fires today, what is the approximate probability of a real crash?',
+          options: [
+            'About 90% because the indicator is 90% accurate.',
+            'About 50% because it is equally likely to be right or wrong.',
+            'Under 10% (roughly 8.3%) because false positives on the 99% normal days outnumber true positives.',
+            'Exactly 1% regardless of the indicator.'
+          ],
+          correctIndex: 2,
+          explanation: 'Out of 1,000 days: 10 are real crashes (9 detected) and 990 are normal (99 false alarms). So 9 / (9 + 99) ≈ 8.3%. Always anchor updates to the base rate.'
+        },
+        {
+          id: 'd5', domain: 'Probabilistic Thinking', title: 'Expected Value vs. Win Rate',
+          prompt: 'Strategy A wins 80% of the time, making +$10 on wins and losing -$50 on losses. Strategy B wins 40% of the time, making +$40 on wins and losing -$15 on losses. Which has positive expected value?',
+          options: [
+            'Strategy A (+$2.00 EV) because an 80% win rate dominates.',
+            'Strategy B (+$7.00 EV) while Strategy A is negative (-$2.00 EV).',
+            'Both have identical expected value.',
+            'Neither — you cannot calculate EV without knowing total capital.'
+          ],
+          correctIndex: 1,
+          explanation: 'EV(A) = 0.8(10) - 0.2(50) = -$2. EV(B) = 0.4(40) - 0.6(15) = +$7. High win rates can hide catastrophic negative asymmetry.'
+        },
+        {
+          id: 'd6', domain: 'Probabilistic Thinking', title: 'Small Sample Overfitting',
+          prompt: 'You test a new study method for 2 days and score higher on one quiz. You conclude the method is scientifically superior. What statistical principle are you violating?',
+          options: [
+            'Law of small numbers / high variance in tiny samples.',
+            'Regression to infinity.',
+            'Bayes theorem inversion.',
+            'Simpson paradox.'
+          ],
+          correctIndex: 0,
+          explanation: 'Tiny samples produce noisy outcomes where luck or topic familiarity easily masquerade as signal. Track across multiple trials before locking in a conclusion.'
+        },
+        {
+          id: 'd7', domain: 'Systems Thinking', title: 'Goodhart’s Law in Self-Tracking',
+          prompt: 'To boost productivity, you set a strict KPI: "Write 20 notes per week." Within two weeks, you hit 20 notes easily—by splitting tiny sentences into separate hollow notes. What systems principle just occurred?',
+          options: [
+            'Network effect',
+            'Goodhart’s Law — when a measure becomes a target, it ceases to be a good measure.',
+            'Compounding interest',
+            'Pareto optimality'
+          ],
+          correctIndex: 1,
+          explanation: 'Optimizing raw volume destroys quality. Pair quantity metrics with a synthesis constraint (such as linking each note to at least 2 concepts).'
+        },
+        {
+          id: 'd8', domain: 'Systems Thinking', title: 'Second-Order Effect of Perfectionism',
+          prompt: 'You refuse to ship any project until it feels 100% flawless. First-order effect: zero public mistakes. What is the dominant second-order effect over 6 months?',
+          options: [
+            'Rapidly accelerating feedback loops and mastery.',
+            'Zero real-world feedback, slower learning rate, and missed compounding opportunities.',
+            'Guaranteed viral quality on launch day.',
+            'Lower cognitive load during work sessions.'
+          ],
+          correctIndex: 1,
+          explanation: 'Systems improve through tight feedback loops. Delaying shipment starves the feedback loop and slows skill growth.'
+        },
+        {
+          id: 'd9', domain: 'Systems Thinking', title: 'Bottleneck Optimization',
+          prompt: 'Your learning workflow has 3 stages: Reading (fast), Synthesis (slow bottleneck), and Active Recall (fast). You spend a week speeding up Reading by 2x. What happens to overall mastery speed?',
+          options: [
+            'Overall mastery doubles immediately.',
+            'Almost no gain — unread notes just pile up in front of the Synthesis bottleneck.',
+            'Active Recall automatically speeds up to compensate.',
+            'The bottleneck disappears on its own.'
+          ],
+          correctIndex: 1,
+          explanation: 'Per the Theory of Constraints, improving any step other than the system bottleneck only increases backlog without raising throughput.'
+        },
+        {
+          id: 'd10', domain: 'Decision Biases', title: 'Confirmation Bias in Research',
+          prompt: 'You strongly believe Asset X will rally. Before buying, you search "Why Asset X will go up" and read 5 bullish articles. How should you redesign this research step?',
+          options: [
+            'Read 5 more bullish articles to increase confidence.',
+            'Actively search for the strongest bear case and define what evidence would falsify your thesis.',
+            'Ignore all articles and rely purely on intuition.',
+            'Ask an AI to agree with your thesis.'
+          ],
+          correctIndex: 1,
+          explanation: 'Seeking disconfirming evidence protects against confirmation bias and exposes hidden risks before capital or time is committed.'
+        },
+        {
+          id: 'd11', domain: 'Decision Biases', title: 'Anchoring on the First Number',
+          prompt: 'A SaaS tool normally costs $12/month, but the pricing page shows "$99/month crossed out — Now $29/month!" You feel like $29 is a bargain. Which bias is acting on you?',
+          options: [
+            'Availability heuristic',
+            'Anchoring bias — relying too heavily on the initial reference number presented.',
+            'Hindsight bias',
+            'Fundamental attribution error'
+          ],
+          correctIndex: 1,
+          explanation: 'Arbitrary high anchors distort perceived value. Evaluate options against your actual $0 baseline and real alternatives.'
+        },
+        {
+          id: 'd12', domain: 'Decision Biases', title: 'The Pre-Mortem Antidote',
+          prompt: 'Before launching a 3-month project, you ask: "Imagine it is 90 days from now and this project completely failed. What were the top 3 reasons?" Why does this beat standard risk brainstorming?',
+          options: [
+            'It eliminates all uncertainty from the future.',
+            'It counters optimism bias by making failure feel concrete and psychologically safe to diagnose early.',
+            'It convinces you never to start any project.',
+            'It replaces the need for execution tracking.'
+          ],
+          correctIndex: 1,
+          explanation: 'Prospective hindsight (Gary Klein’s pre-mortem) bypasses overconfidence and surfaces concrete failure modes while you can still build guardrails.'
+        }
+      ];
+
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function createStarterState() {
+        const today = todayISO();
+        return {
+          notes: [
+            {
+              id: 'n1', title: 'First Principles Thinking', tags: ['reasoning', 'systems'],
+              source: 'Aristotle — Metaphysics / Physics-based reasoning',
+              body: 'Break any complex problem down to its fundamental truths and reason upward instead of copying conventions. Pairs closely with [[Second-Order Consequences]] when designing systems from scratch.',
+              updatedAt: today
+            },
+            {
+              id: 'n2', title: 'Second-Order Consequences', tags: ['systems', 'decisions'],
+              source: 'Howard Marks — The Most Important Thing',
+              body: 'First-order thinking asks "What happens next?" Second-order thinking asks "And then what?" Avoiding premature bloat requires testing incentives alongside [[Cognitive Biases]] and [[First Principles Thinking]].',
+              updatedAt: today
+            },
+            {
+              id: 'n3', title: 'Spaced Repetition & Active Recall', tags: ['learning', 'cognition'],
+              source: 'Roediger & Karpicke (2006) — Testing Effect',
+              body: 'Passive re-reading creates an illusion of competence. Retrieving concepts from memory at expanding intervals strengthens long-term retention and accelerates the [[Deliberate Practice Loop]].',
+              updatedAt: today
+            },
+            {
+              id: 'n4', title: 'Cognitive Biases', tags: ['reasoning', 'decisions'],
+              source: 'Kahneman — Thinking, Fast and Slow',
+              body: 'Systematic errors in judgment such as anchoring, confirmation bias, and base-rate neglect. Counteract them by writing pre-mortems and forcing disconfirming checks before committing.',
+              updatedAt: today
+            },
+            {
+              id: 'n5', title: 'Deliberate Practice Loop', tags: ['learning', 'execution'],
+              source: 'Anders Ericsson — Peak',
+              body: 'Skill mastery requires working right at the edge of current competence with immediate feedback. Combine [[Spaced Repetition & Active Recall]] with daily execution tracking so weak areas get targeted automatically.',
+              updatedAt: today
+            }
+          ],
+          gymStats: {
+            'Logical Fallacies': { attempts: 0, correct: 0, mastery: 45, overconfident: 0 },
+            'Probabilistic Thinking': { attempts: 0, correct: 0, mastery: 40, overconfident: 0 },
+            'Systems Thinking': { attempts: 0, correct: 0, mastery: 50, overconfident: 0 },
+            'Decision Biases': { attempts: 0, correct: 0, mastery: 45, overconfident: 0 }
+          },
+          decisions: [
+            {
+              id: 'dec1', date: today, title: 'Build APEX OS on a $0/month local-first GitHub Pages stack',
+              assumptions: 'Static PWA + browser storage + BYOK free AI covers 100% of personal OS needs without recurring server bills.',
+              premortem: 'Forgetting to export JSON backups before clearing browser data, or over-engineering features instead of daily use.',
+              confidence: 85, status: 'pending', outcome: ''
+            }
+          ],
+          skills: [
+            { id: 'sk1', name: 'Probabilistic & Expected-Value Reasoning', bottleneck: 'Base-rate updates under time pressure', hours: 2.5, targetHours: 20, sessions: 3 },
+            { id: 'sk2', name: 'Systems & Software Architecture', bottleneck: 'Keeping interfaces simple while scaling modules', hours: 4.0, targetHours: 25, sessions: 5 }
+          ],
+          research: [
+            {
+              id: 'res1', date: today,
+              question: 'Does active retrieval practice outperform repeated re-reading for long-term retention?',
+              hypothesis: 'Testing yourself before you feel ready produces significantly higher 1-week retention than passive re-study.',
+              counter: 'If material has zero prior comprehension, pure testing without feedback can reinforce errors; feedback loops are required.',
+              sources: [{ title: 'Roediger & Karpicke (2006) — Test-Enhanced Learning', url: 'https://journals.sagepub.com/doi/10.1111/j.1467-9280.2006.01693.x' }]
+            }
+          ],
+          habits: [
+            { id: 'h1', name: '15m Active Reasoning / Brain Gym', category: 'Cognition', history: [] },
+            { id: 'h2', name: 'Synthesize 1 Linked Note in Second Brain', category: 'Execution', history: [] },
+            { id: 'h3', name: '45m Uninterrupted Deep Work Block', category: 'Skill', history: [] }
+          ],
+          ventures: [
+            {
+              id: 'ven1', date: today, name: 'Zero-Cost Digital Micro-Product',
+              hypothesis: 'Solving one sharp workflow problem with a $0 hosting stack can validate demand before spending anything on ads or servers.',
+              stage: 'Testing'
+            }
+          ],
+          reflections: [],
+          focusMinutesLogged: 0,
+          aiConfig: { provider: 'local', apiKey: '' }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createStarterState();
+          const p = JSON.parse(raw);
+          const s = createStarterState();
+          return {
+            notes: Array.isArray(p.notes) ? p.notes : s.notes,
+            gymStats: p.gymStats || s.gymStats,
+            decisions: Array.isArray(p.decisions) ? p.decisions : s.decisions,
+            skills: Array.isArray(p.skills) ? p.skills : s.skills,
+            research: Array.isArray(p.research) ? p.research : s.research,
+            habits: Array.isArray(p.habits) ? p.habits : s.habits,
+            ventures: Array.isArray(p.ventures) ? p.ventures : s.ventures,
+            reflections: Array.isArray(p.reflections) ? p.reflections : [],
+            focusMinutesLogged: typeof p.focusMinutesLogged === 'number' ? p.focusMinutesLogged : 0,
+            aiConfig: p.aiConfig || s.aiConfig
+          };
+        } catch (e) {
+          return createStarterState();
+        }
+      }
+
+      let state = loadState();
+      let currentView = 'dashboard';
+      let selectedNoteId = state.notes[0] ? state.notes[0].id : null;
+      let activeTagFilter = 'all';
+      let sbMode = 'notes';
+      let activeDrill = null;
+      let drillAnswered = false;
+      let decisionFilter = 'all';
+
+      let timerTotalSec = 25 * 60;
+      let timerRemainingSec = 25 * 60;
+      let timerInterval = null;
+      let timerRunning = false;
+
+      let miniGraphRAF = null;
+      let fullGraphRAF = null;
+      let fullGraphNodes = [];
+      let fullGraphEdges = [];
+      let draggedNode = null;
+      let hoveredNode = null;
+
+      let masteryChartInstance = null;
+      let outputChartInstance = null;
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function showToast(msg, type) {
+        const container = document.getElementById('toast-container');
+        const el = document.createElement('div');
+        const cls = type === 'error' ? 'border-rose-500/40 text-rose-200' : 'border-gold-400/40 text-gold-200';
+        el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-obsidian-900/95 border ' + cls + ' text-xs font-medium shadow-2xl transition-all';
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 250); }, 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function extractLinks(text) {
+        const matches = [];
+        const regex = /\[\[([^\]]+)\]\]/g;
+        let m;
+        while ((m = regex.exec(text || '')) !== null) matches.push(m[1].trim());
+        return matches;
+      }
+
+      function buildGraphData() {
+        const byTitle = {};
+        state.notes.forEach(n => { byTitle[n.title.toLowerCase()] = n.id; });
+        const edges = [];
+        const edgeSet = new Set();
+        state.notes.forEach(n => {
+          extractLinks(n.body).forEach(t => {
+            const targetId = byTitle[t.toLowerCase()];
+            if (targetId && targetId !== n.id) {
+              const key = [n.id, targetId].sort().join('::');
+              if (!edgeSet.has(key)) { edgeSet.add(key); edges.push({ source: n.id, target: targetId }); }
+            }
+          });
+        });
+        return { nodes: state.notes, edges };
+      }
+
+      function getWeakestDomain() {
+        const domains = Object.keys(state.gymStats);
+        let weakest = domains[0], minScore = Infinity;
+        domains.forEach(d => {
+          if (state.gymStats[d].mastery < minScore) { minScore = state.gymStats[d].mastery; weakest = d; }
+        });
+        return { domain: weakest, mastery: minScore };
+      }
+
+      function getAverageMastery() {
+        const domains = Object.keys(state.gymStats);
+        if (!domains.length) return 0;
+        return Math.round(domains.reduce((s, d) => s + state.gymStats[d].mastery, 0) / domains.length);
+      }
+
+      function getTodayHabitStats() {
+        const today = todayISO();
+        const total = state.habits.length;
+        const done = state.habits.filter(h => h.history.includes(today)).length;
+        return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+      }
+
+      function calcStreak(history) {
+        if (!history || !history.length) return 0;
+        const set = new Set(history);
+        let streak = 0;
+        const d = new Date();
+        if (!set.has(todayISO())) d.setDate(d.getDate() - 1);
+        while (true) {
+          const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+          if (set.has(iso)) { streak++; d.setDate(d.getDate() - 1); } else break;
+        }
+        return streak;
+      }
+
+      function updateGlobalIndicators() {
+        const { edges } = buildGraphData();
+        const avgMastery = getAverageMastery();
+        const habitStats = getTodayHabitStats();
+
+        document.getElementById('sidebar-note-count').textContent = state.notes.length;
+        document.getElementById('sidebar-gym-rating').textContent = avgMastery + '%';
+        document.getElementById('sidebar-decision-count').textContent = state.decisions.length;
+        document.getElementById('sidebar-habit-progress').textContent = habitStats.done + '/' + habitStats.total;
+
+        const aiLabel = document.getElementById('ai-status-label');
+        const aiDot = document.getElementById('ai-status-dot');
+        if (state.aiConfig.apiKey && state.aiConfig.provider !== 'local') {
+          const names = { gemini: 'Gemini Free API Active', groq: 'Groq Free API Active', openrouter: 'OpenRouter Free Active' };
+          aiLabel.textContent = names[state.aiConfig.provider] || 'Live AI Active';
+          aiDot.className = 'w-2 h-2 rounded-full bg-emerald-400 pulse-dot';
+        } else {
+          aiLabel.textContent = 'Local Socratic Engine ($0)';
+          aiDot.className = 'w-2 h-2 rounded-full bg-gold-400 pulse-dot';
+        }
+
+        document.getElementById('kpi-notes').textContent = state.notes.length;
+        document.getElementById('kpi-links').textContent = edges.length + ' active connection' + (edges.length === 1 ? '' : 's');
+        document.getElementById('kpi-mastery').textContent = avgMastery + '%';
+        document.getElementById('kpi-weakest').textContent = 'Weakest: ' + getWeakestDomain().domain;
+        document.getElementById('kpi-execution').textContent = habitStats.pct + '%';
+        document.getElementById('kpi-streak').textContent = habitStats.done + ' of ' + habitStats.total + ' done today';
+        document.getElementById('kpi-focus-mins').textContent = state.focusMinutesLogged + 'm';
+        document.getElementById('kpi-decisions-sub').textContent = state.decisions.length + ' decision' + (state.decisions.length === 1 ? '' : 's') + ' tracked';
+      }
+
+      // ==================== NAVIGATION ====================
+      const VIEW_META = {
+        dashboard: { title: 'Command Center', subtitle: 'Your private, $0/month personal intelligence OS' },
+        'brain-gym': { title: '01 · Brain Gym', subtitle: 'Adaptive reasoning drills & confidence calibration' },
+        'second-brain': { title: '02 · Second Brain', subtitle: 'Connected knowledge management & interactive graph' },
+        'decision-lab': { title: '03 · Decision Lab', subtitle: 'High-stakes decisions, assumptions & pre-mortems' },
+        'skill-academy': { title: '04 · Skill Academy', subtitle: 'Deliberate practice tracks & bottleneck targeting' },
+        'research-lab': { title: '05 · Research Lab', subtitle: 'Deep investigations with mandatory traceable sources' },
+        'self-mastery': { title: '06 · Self-Mastery', subtitle: 'Daily execution habits, reflections & deep focus' },
+        'business-lab': { title: '07 · Business Lab', subtitle: 'Venture hypotheses & zero-cost unit economics' },
+        'life-analytics': { title: '08 · Life Analytics', subtitle: 'Personal Performance Engine & recurring patterns' }
+      };
+
+      function switchView(viewName) {
+        currentView = viewName;
+        document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+        const target = document.getElementById('view-' + viewName);
+        if (target) target.classList.remove('hidden');
+
+        document.getElementById('page-title').textContent = VIEW_META[viewName].title;
+        document.getElementById('page-subtitle').textContent = VIEW_META[viewName].subtitle;
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.getAttribute('data-nav') === viewName;
+          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all ' + (active ? 'nav-active' : 'nav-inactive');
+        });
+        document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+          const active = btn.getAttribute('data-nav') === viewName;
+          btn.className = 'mobile-nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-lg text-[10px] font-medium ' + (active ? 'text-gold-300 bg-gold-400/10' : 'text-slate-400');
+        });
+
+        if (viewName === 'dashboard') renderDashboard();
+        else if (viewName === 'brain-gym') renderBrainGym();
+        else if (viewName === 'second-brain') renderSecondBrain();
+        else if (viewName === 'decision-lab') renderDecisionLab();
+        else if (viewName === 'skill-academy') renderSkillAcademy();
+        else if (viewName === 'research-lab') renderResearchLab();
+        else if (viewName === 'self-mastery') renderSelfMastery();
+        else if (viewName === 'business-lab') renderBusinessLab();
+        else if (viewName === 'life-analytics') renderLifeAnalytics();
+
+        lucide.createIcons();
+      }
+
+      // ==================== DASHBOARD ====================
+      function renderDashboard() {
+        updateGlobalIndicators();
+        const weak = getWeakestDomain();
+        document.getElementById('dash-adaptive-title').textContent = 'Priority Drill: ' + weak.domain + ' (' + weak.mastery + '% mastery)';
+        document.getElementById('dash-adaptive-desc').textContent = 'Adaptive Intelligence detected ' + weak.domain + ' as your lowest-scoring domain. Run a targeted drill to raise your baseline.';
+
+        const today = todayISO();
+        const dashHabits = document.getElementById('dash-habits-list');
+        if (!state.habits.length) {
+          dashHabits.innerHTML = '<div class="text-xs text-slate-400 py-2">No habits configured yet.</div>';
+        } else {
+          dashHabits.innerHTML = state.habits.map(h => {
+            const done = h.history.includes(today);
+            const streak = calcStreak(h.history);
+            return `
+              <button type="button" data-dash-toggle-habit="${h.id}" class="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl border transition-all text-left ${done ? 'bg-gold-400/10 border-gold-400/35' : 'bg-obsidian-950/70 border-white/5 hover:border-white/15'}">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${done ? 'bg-gold-400 text-obsidian-950' : 'border border-slate-600'}">
+                    ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                  </span>
+                  <span class="text-xs font-medium truncate ${done ? 'text-gold-200 line-through' : 'text-slate-200'}">${escapeHtml(h.name)}</span>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400 shrink-0">${streak}d</span>
+              </button>
+            `;
+          }).join('');
+        }
+
+        const { edges } = buildGraphData();
+        const totalAttempts = Object.values(state.gymStats).reduce((a, b) => a + b.attempts, 0);
+        const totalOverconf = Object.values(state.gymStats).reduce((a, b) => a + b.overconfident, 0);
+        const density = state.notes.length ? (edges.length / state.notes.length).toFixed(1) : '0.0';
+        const pendingDecs = state.decisions.filter(d => d.status === 'pending').length;
+
+        document.getElementById('dash-performance-insights').innerHTML = [
+          `<div class="p-2.5 rounded-xl bg-obsidian-950/70 border border-white/5"><span class="text-gold-300 font-semibold">Knowledge Density:</span> ${density} links/note across ${state.notes.length} notes &amp; ${state.research.length} source-backed investigation${state.research.length === 1 ? '' : 's'}.</div>`,
+          `<div class="p-2.5 rounded-xl bg-obsidian-950/70 border border-white/5"><span class="text-gold-300 font-semibold">Calibration Pattern:</span> ${totalAttempts === 0 ? 'Run your first Brain Gym drill to measure overconfidence.' : totalOverconf + ' overconfident miss' + (totalOverconf === 1 ? '' : 'es') + ' in ' + totalAttempts + ' drills.'}</div>`,
+          `<div class="p-2.5 rounded-xl bg-obsidian-950/70 border border-white/5"><span class="text-gold-300 font-semibold">Decision Pipeline:</span> ${pendingDecs} pending decision${pendingDecs === 1 ? '' : 's'} awaiting outcome review · ${state.focusMinutesLogged}m deep work logged.</div>`
+        ].join('');
+
+        lucide.createIcons();
+        startMiniGraph();
+      }
+
+      // ==================== MINI GRAPH ====================
+      function startMiniGraph() {
+        if (miniGraphRAF) cancelAnimationFrame(miniGraphRAF);
+        const canvas = document.getElementById('mini-graph-canvas');
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(280, rect.width);
+        const h = Math.max(200, rect.height);
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const { nodes, edges } = buildGraphData();
+        const simNodes = nodes.map((n, i) => {
+          const angle = (i / Math.max(1, nodes.length)) * Math.PI * 2;
+          return {
+            id: n.id, title: n.title,
+            x: w / 2 + Math.cos(angle - 0.4) * (w * 0.34),
+            y: h / 2 + Math.sin(angle - 0.4) * (h * 0.32),
+            vx: 0, vy: 0
+          };
+        });
+        const nodeMap = {};
+        simNodes.forEach(n => { nodeMap[n.id] = n; });
+
+        let frames = 0;
+        function tick() {
+          if (currentView !== 'dashboard') return;
+          ctx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < simNodes.length; i++) {
+            const a = simNodes[i];
+            a.vx += (w / 2 - a.x) * 0.0018;
+            a.vy += (h / 2 - a.y) * 0.0022;
+            for (let j = i + 1; j < simNodes.length; j++) {
+              const b = simNodes[j];
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+              if (dist < 155) {
+                const f = (155 - dist) * 0.014;
+                a.vx -= (dx / dist) * f; a.vy -= (dy / dist) * f;
+                b.vx += (dx / dist) * f; b.vy += (dy / dist) * f;
+              }
+            }
+          }
+          edges.forEach(e => {
+            const a = nodeMap[e.source], b = nodeMap[e.target];
+            if (!a || !b) return;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            const f = (dist - 125) * 0.008;
+            a.vx += (dx / dist) * f; a.vy += (dy / dist) * f;
+            b.vx -= (dx / dist) * f; b.vy -= (dy / dist) * f;
+          });
+          simNodes.forEach(n => {
+            n.vx *= 0.85; n.vy *= 0.85;
+            n.x = Math.max(58, Math.min(w - 58, n.x + n.vx));
+            n.y = Math.max(26, Math.min(h - 32, n.y + n.vy));
+          });
+
+          ctx.strokeStyle = 'rgba(229, 193, 88, 0.3)';
+          ctx.lineWidth = 1.2;
+          edges.forEach(e => {
+            const a = nodeMap[e.source], b = nodeMap[e.target];
+            if (!a || !b) return;
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+          });
+
+          simNodes.forEach(n => {
+            ctx.beginPath(); ctx.arc(n.x, n.y, 11, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(229, 193, 88, 0.14)'; ctx.fill();
+            ctx.beginPath(); ctx.arc(n.x, n.y, 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#E5C158'; ctx.fill();
+            ctx.font = '10px Inter, sans-serif';
+            ctx.fillStyle = '#E2E0D8';
+            ctx.textAlign = 'center';
+            const label = n.title.length > 20 ? n.title.slice(0, 19) + '…' : n.title;
+            ctx.fillText(label, n.x, n.y + 18);
+          });
+
+          frames++;
+          if (frames < 150) miniGraphRAF = requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      // ==================== SECOND BRAIN ====================
+      function renderSecondBrain() {
+        updateGlobalIndicators();
+        const searchVal = (document.getElementById('sb-search').value || '').toLowerCase().trim();
+        const allTags = new Set();
+        state.notes.forEach(n => (n.tags || []).forEach(t => allTags.add(t)));
+        const tagsArr = ['all', ...Array.from(allTags)];
+        document.getElementById('sb-tag-filters').innerHTML = tagsArr.map(t => {
+          const active = activeTagFilter === t;
+          return `<button type="button" data-filter-tag="${escapeHtml(t)}" class="px-2 py-0.5 rounded-md text-[11px] font-medium transition-all ${active ? 'bg-gold-400 text-obsidian-950' : 'bg-obsidian-950 text-slate-400 hover:text-white border border-white/5'}">${t === 'all' ? 'All' : '#' + escapeHtml(t)}</button>`;
+        }).join('');
+
+        const filtered = state.notes.filter(n => {
+          const matchesTag = activeTagFilter === 'all' || (n.tags || []).includes(activeTagFilter);
+          const matchesSearch = !searchVal || n.title.toLowerCase().includes(searchVal) || n.body.toLowerCase().includes(searchVal) || (n.tags || []).some(t => t.toLowerCase().includes(searchVal));
+          return matchesTag && matchesSearch;
+        });
+
+        const listEl = document.getElementById('sb-notes-list');
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="text-xs text-slate-500 p-3 text-center">No matching notes found.</div>';
+        } else {
+          listEl.innerHTML = filtered.map(n => {
+            const active = n.id === selectedNoteId;
+            const linkCount = extractLinks(n.body).length;
+            return `
+              <button type="button" data-select-note="${n.id}" class="w-full text-left p-3 rounded-xl border transition-all ${active ? 'bg-gold-400/12 border-gold-400/40' : 'bg-obsidian-950/70 border-white/5 hover:border-white/15'}">
+                <div class="text-xs font-semibold ${active ? 'text-gold-200' : 'text-white'} truncate">${escapeHtml(n.title)}</div>
+                <div class="text-[11px] text-slate-400 line-clamp-2 mt-1">${escapeHtml(n.body)}</div>
+                <div class="flex items-center justify-between mt-2 text-[10px] text-slate-500">
+                  <span>${(n.tags || []).map(t => '#' + escapeHtml(t)).join(' ')}</span>
+                  <span class="font-mono text-gold-300/80">${linkCount} link${linkCount === 1 ? '' : 's'}</span>
+                </div>
+              </button>
+            `;
+          }).join('');
+        }
+
+        const activeNote = state.notes.find(n => n.id === selectedNoteId) || state.notes[0];
+        if (activeNote) {
+          selectedNoteId = activeNote.id;
+          document.getElementById('note-editor-title').value = activeNote.title;
+          document.getElementById('note-editor-tags').value = (activeNote.tags || []).join(', ');
+          document.getElementById('note-editor-source').value = activeNote.source || '';
+          document.getElementById('note-editor-body').value = activeNote.body;
+
+          const outgoing = extractLinks(activeNote.body);
+          const incoming = state.notes.filter(n => n.id !== activeNote.id && extractLinks(n.body).some(l => l.toLowerCase() === activeNote.title.toLowerCase()));
+          const chips = [];
+          incoming.forEach(inc => chips.push(`<button type="button" data-jump-note="${inc.id}" class="px-2 py-0.5 rounded-md bg-gold-400/10 border border-gold-400/25 text-gold-300 hover:bg-gold-400/20">← ${escapeHtml(inc.title)}</button>`));
+          outgoing.forEach(outTitle => {
+            const match = state.notes.find(n => n.title.toLowerCase() === outTitle.toLowerCase());
+            if (match) chips.push(`<button type="button" data-jump-note="${match.id}" class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-slate-200 hover:border-gold-400/40">→ ${escapeHtml(match.title)}</button>`);
+          });
+          document.getElementById('note-backlinks').innerHTML = chips.length ? '<span class="text-slate-500 mr-1">Connected:</span>' + chips.join('') : '<span class="text-slate-500">No [[links]] yet — reference another note title to connect.</span>';
+        }
+
+        if (sbMode === 'graph') {
+          document.getElementById('sb-notes-pane').classList.add('hidden');
+          document.getElementById('sb-graph-pane').classList.remove('hidden');
+          document.getElementById('sb-tab-graph').className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-all';
+          document.getElementById('sb-tab-notes').className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all';
+          startFullGraph();
+        } else {
+          document.getElementById('sb-graph-pane').classList.add('hidden');
+          document.getElementById('sb-notes-pane').classList.remove('hidden');
+          document.getElementById('sb-tab-notes').className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium bg-gold-400/20 text-gold-200 border border-gold-400/30 transition-all';
+          document.getElementById('sb-tab-graph').className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white transition-all';
+          if (fullGraphRAF) cancelAnimationFrame(fullGraphRAF);
+        }
+        lucide.createIcons();
+      }
+
+      function startFullGraph() {
+        if (fullGraphRAF) cancelAnimationFrame(fullGraphRAF);
+        const canvas = document.getElementById('full-graph-canvas');
+        if (!canvas) return;
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(300, rect.width), h = Math.max(360, rect.height);
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const { nodes, edges } = buildGraphData();
+        const degree = {};
+        edges.forEach(e => { degree[e.source] = (degree[e.source] || 0) + 1; degree[e.target] = (degree[e.target] || 0) + 1; });
+        fullGraphNodes = nodes.map((n, i) => {
+          const angle = (i / Math.max(1, nodes.length)) * Math.PI * 2;
+          return {
+            id: n.id, title: n.title, tags: n.tags || [],
+            r: 8 + Math.min(10, (degree[n.id] || 0) * 3),
+            x: w / 2 + Math.cos(angle) * Math.min(w, h) * 0.32,
+            y: h / 2 + Math.sin(angle) * Math.min(w, h) * 0.32,
+            vx: 0, vy: 0
+          };
+        });
+        fullGraphEdges = edges;
+        const nodeMap = {};
+        fullGraphNodes.forEach(n => { nodeMap[n.id] = n; });
+
+        function loop() {
+          if (currentView !== 'second-brain' || sbMode !== 'graph') return;
+          ctx.clearRect(0, 0, w, h);
+          for (let i = 0; i < fullGraphNodes.length; i++) {
+            const a = fullGraphNodes[i];
+            if (a === draggedNode) continue;
+            a.vx += (w / 2 - a.x) * 0.002; a.vy += (h / 2 - a.y) * 0.002;
+            for (let j = i + 1; j < fullGraphNodes.length; j++) {
+              const b = fullGraphNodes[j];
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+              if (dist < 170) {
+                const f = (170 - dist) * 0.015;
+                if (a !== draggedNode) { a.vx -= (dx / dist) * f; a.vy -= (dy / dist) * f; }
+                if (b !== draggedNode) { b.vx += (dx / dist) * f; b.vy += (dy / dist) * f; }
+              }
+            }
+          }
+          fullGraphEdges.forEach(e => {
+            const a = nodeMap[e.source], b = nodeMap[e.target];
+            if (!a || !b) return;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+            const f = (dist - 130) * 0.012;
+            if (a !== draggedNode) { a.vx += (dx / dist) * f; a.vy += (dy / dist) * f; }
+            if (b !== draggedNode) { b.vx -= (dx / dist) * f; b.vy -= (dy / dist) * f; }
+          });
+          fullGraphNodes.forEach(n => {
+            if (n === draggedNode) return;
+            n.vx *= 0.85; n.vy *= 0.85;
+            n.x = Math.max(48, Math.min(w - 48, n.x + n.vx));
+            n.y = Math.max(36, Math.min(h - 36, n.y + n.vy));
+          });
+
+          fullGraphEdges.forEach(e => {
+            const a = nodeMap[e.source], b = nodeMap[e.target];
+            if (!a || !b) return;
+            const hl = hoveredNode && (hoveredNode.id === a.id || hoveredNode.id === b.id);
+            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+            ctx.strokeStyle = hl ? 'rgba(245, 225, 164, 0.8)' : 'rgba(229, 193, 88, 0.25)';
+            ctx.lineWidth = hl ? 2 : 1.2; ctx.stroke();
+          });
+          fullGraphNodes.forEach(n => {
+            const isH = hoveredNode && hoveredNode.id === n.id;
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r + (isH ? 9 : 6), 0, Math.PI * 2);
+            ctx.fillStyle = isH ? 'rgba(229, 193, 88, 0.24)' : 'rgba(229, 193, 88, 0.1)'; ctx.fill();
+            ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = isH ? '#F5E1A4' : '#E5C158'; ctx.fill();
+            ctx.font = (isH ? '600 12px' : '500 11px') + ' Inter, sans-serif';
+            ctx.fillStyle = isH ? '#FFFFFF' : '#D5D3CA';
+            ctx.textAlign = 'center';
+            ctx.fillText(n.title, n.x, n.y + n.r + 16);
+          });
+          fullGraphRAF = requestAnimationFrame(loop);
+        }
+        loop();
+      }
+
+      (function setupGraphEvents() {
+        const canvas = document.getElementById('full-graph-canvas');
+        const tooltip = document.getElementById('graph-tooltip');
+        let pointerDownPos = null;
+        function getPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          const cx = e.touches ? e.touches[0].clientX : e.clientX;
+          const cy = e.touches ? e.touches[0].clientY : e.clientY;
+          return { x: cx - rect.left, y: cy - rect.top };
+        }
+        function hitNode(pos) { return fullGraphNodes.find(n => Math.hypot(n.x - pos.x, n.y - pos.y) <= n.r + 10) || null; }
+        canvas.addEventListener('pointerdown', e => { const pos = getPos(e); pointerDownPos = pos; draggedNode = hitNode(pos); });
+        canvas.addEventListener('pointermove', e => {
+          const pos = getPos(e);
+          if (draggedNode) { draggedNode.x = pos.x; draggedNode.y = pos.y; draggedNode.vx = 0; draggedNode.vy = 0; return; }
+          hoveredNode = hitNode(pos);
+          if (hoveredNode) {
+            tooltip.textContent = hoveredNode.title + (hoveredNode.tags.length ? ' · #' + hoveredNode.tags.join(' #') : '');
+            tooltip.style.left = Math.min(pos.x + 12, canvas.clientWidth - 180) + 'px';
+            tooltip.style.top = Math.max(8, pos.y - 32) + 'px';
+            tooltip.classList.remove('hidden');
+          } else tooltip.classList.add('hidden');
+        });
+        window.addEventListener('pointerup', e => {
+          if (draggedNode && pointerDownPos) {
+            const pos = getPos(e);
+            if (Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) < 6) {
+              selectedNoteId = draggedNode.id; sbMode = 'notes'; renderSecondBrain();
+            }
+          }
+          draggedNode = null; pointerDownPos = null;
+        });
+      })();
+
+      function suggestConnections() {
+        const panel = document.getElementById('sb-suggestions-panel');
+        const list = document.getElementById('sb-suggestions-list');
+        const { edges } = buildGraphData();
+        const existing = new Set(edges.map(e => [e.source, e.target].sort().join('::')));
+        const stop = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'into', 'when', 'your', 'than', 'only', 'have', 'will', 'what', 'they', 'their', 'about', 'other', 'which']);
+        const tok = n => new Set(((n.title + ' ' + n.body + ' ' + (n.tags || []).join(' ')).toLowerCase().match(/[a-z]{4,}/g) || []).filter(w => !stop.has(w)));
+        const candidates = [];
+        for (let i = 0; i < state.notes.length; i++) {
+          for (let j = i + 1; j < state.notes.length; j++) {
+            const a = state.notes[i], b = state.notes[j];
+            if (existing.has([a.id, b.id].sort().join('::'))) continue;
+            const shared = [...tok(a)].filter(w => tok(b).has(w));
+            const diff = !(a.tags || []).some(t => (b.tags || []).includes(t));
+            if (shared.length + (diff ? 1.5 : 0) >= 1) {
+              candidates.push({ a, b, reason: shared.length ? 'Shared concepts: ' + shared.slice(0, 3).join(', ') : 'Cross-subject bridge (' + ((a.tags || ['general'])[0]) + ' ↔ ' + ((b.tags || ['general'])[0]) + ')' });
+            }
+          }
+        }
+        panel.classList.remove('hidden');
+        if (!candidates.length) {
+          list.innerHTML = '<div class="text-xs text-slate-400">All related notes are already connected!</div>';
+          return;
+        }
+        list.innerHTML = candidates.slice(0, 3).map(c => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-obsidian-950/80 border border-white/10">
+            <div class="text-xs"><span class="font-semibold text-white">${escapeHtml(c.a.title)}</span><span class="text-gold-400 mx-1.5">↔</span><span class="font-semibold text-white">${escapeHtml(c.b.title)}</span><div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(c.reason)}</div></div>
+            <button type="button" data-apply-link="${c.a.id}|${c.b.id}" class="shrink-0 px-3 py-1.5 rounded-lg bg-gold-400/20 hover:bg-gold-400/30 text-gold-200 border border-gold-400/35 text-xs font-medium">Link Notes</button>
+          </div>
+        `).join('');
+      }
+
+      // ==================== BRAIN GYM ====================
+      function pickAdaptiveDrill(excludeId) {
+        const weak = getWeakestDomain().domain;
+        const pool = DRILL_BANK.filter(d => d.domain === weak && d.id !== excludeId);
+        const fallback = DRILL_BANK.filter(d => d.id !== excludeId);
+        const src = pool.length ? pool : fallback;
+        return src[Math.floor(Math.random() * src.length)];
+      }
+
+      function renderBrainGymCardsOnly() {
+        const cardsEl = document.getElementById('gym-domain-cards');
+        const weakDomain = getWeakestDomain().domain;
+        cardsEl.innerHTML = Object.keys(state.gymStats).map(domain => {
+          const stat = state.gymStats[domain];
+          const isWeak = domain === weakDomain;
+          return `
+            <div class="gold-card rounded-2xl p-3.5 ${isWeak ? 'border-gold-400/45' : ''}">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="text-xs font-semibold text-white truncate">${escapeHtml(domain)}</span>
+                ${isWeak ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-gold-400/20 text-gold-300 font-semibold">Priority</span>' : ''}
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-obsidian-950 overflow-hidden mb-1.5">
+                <div class="h-full bg-gradient-to-r from-gold-500 to-gold-300 rounded-full transition-all" style="width: ${stat.mastery}%"></div>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+                <span>${stat.mastery}% mastery</span>
+                <span>${stat.correct}/${stat.attempts}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderBrainGym() {
+        updateGlobalIndicators();
+        renderBrainGymCardsOnly();
+        if (!activeDrill) { activeDrill = pickAdaptiveDrill(null); drillAnswered = false; }
+        renderActiveDrill();
+      }
+
+      function renderActiveDrill() {
+        if (!activeDrill) return;
+        document.getElementById('gym-drill-domain').textContent = activeDrill.domain;
+        document.getElementById('gym-drill-title').textContent = activeDrill.title;
+        document.getElementById('gym-drill-prompt').textContent = activeDrill.prompt;
+        document.getElementById('gym-options-list').innerHTML = activeDrill.options.map((opt, idx) => `
+          <button type="button" data-drill-opt="${idx}" class="w-full text-left p-3.5 rounded-xl bg-obsidian-950/80 border border-white/10 hover:border-gold-400/45 text-xs sm:text-sm text-slate-200 transition-all flex items-start gap-3">
+            <span class="w-6 h-6 rounded-lg bg-obsidian-800 border border-white/10 flex items-center justify-center font-mono text-xs text-gold-300 shrink-0">${String.fromCharCode(65 + idx)}</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `).join('');
+        document.getElementById('gym-feedback-box').classList.add('hidden');
+      }
+
+      function handleDrillAnswer(selectedIdx) {
+        if (drillAnswered || !activeDrill) return;
+        drillAnswered = true;
+        const conf = Number(document.getElementById('gym-confidence-slider').value);
+        const isCorrect = selectedIdx === activeDrill.correctIndex;
+        const stat = state.gymStats[activeDrill.domain];
+        stat.attempts += 1;
+        if (isCorrect) {
+          stat.correct += 1;
+          stat.mastery = Math.min(100, stat.mastery + (conf >= 80 ? 9 : 6));
+        } else {
+          stat.mastery = Math.max(10, stat.mastery - (conf >= 80 ? 10 : 6));
+          if (conf >= 80) stat.overconfident += 1;
+        }
+        saveState();
+
+        document.querySelectorAll('[data-drill-opt]').forEach(btn => {
+          const idx = Number(btn.getAttribute('data-drill-opt'));
+          btn.disabled = true;
+          if (idx === activeDrill.correctIndex) btn.className = 'w-full text-left p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-400/50 text-xs sm:text-sm text-emerald-100 flex items-start gap-3';
+          else if (idx === selectedIdx && !isCorrect) btn.className = 'w-full text-left p-3.5 rounded-xl bg-rose-500/15 border border-rose-400/50 text-xs sm:text-sm text-rose-100 flex items-start gap-3';
+          else btn.className = 'w-full text-left p-3.5 rounded-xl bg-obsidian-950/40 border border-white/5 text-xs sm:text-sm text-slate-500 flex items-start gap-3';
+        });
+
+        const fb = document.getElementById('gym-feedback-box');
+        fb.classList.remove('hidden');
+        fb.className = 'mt-5 p-4 rounded-xl border ' + (isCorrect ? 'bg-emerald-500/10 border-emerald-400/35' : 'bg-rose-500/10 border-rose-400/35');
+        document.getElementById('gym-feedback-header').textContent = isCorrect ? 'Sharp Reasoning — Mastery Upgraded' : 'Blind Spot Detected — Adaptive Weight Increased';
+        document.getElementById('gym-feedback-header').className = 'text-sm font-bold mb-1 ' + (isCorrect ? 'text-emerald-300' : 'text-rose-300');
+        document.getElementById('gym-feedback-text').textContent = activeDrill.explanation;
+        document.getElementById('gym-feedback-calibration').textContent = !isCorrect && conf >= 80
+          ? 'Calibration Alert: High confidence (' + conf + '%) on an incorrect answer.'
+          : 'Confidence logged at ' + conf + '% · ' + activeDrill.domain + ' mastery is now ' + stat.mastery + '%.';
+
+        updateGlobalIndicators();
+        renderBrainGymCardsOnly();
+      }
+
+      // ==================== DECISION LAB ====================
+      function renderDecisionLab() {
+        updateGlobalIndicators();
+        const filtered = state.decisions.filter(d => decisionFilter === 'all' || d.status === decisionFilter);
+        const listEl = document.getElementById('decision-list');
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="gold-card rounded-2xl p-6 text-center text-xs text-slate-400">No decisions in this filter yet.</div>';
+          return;
+        }
+        listEl.innerHTML = filtered.map(d => {
+          const badge = d.status === 'reviewed'
+            ? (d.outcome === 'Success' ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30' : d.outcome === 'Miss' ? 'bg-rose-500/15 text-rose-300 border-rose-400/30' : 'bg-amber-500/15 text-amber-300 border-amber-400/30')
+            : 'bg-gold-400/15 text-gold-300 border-gold-400/30';
+          return `
+            <div class="gold-card rounded-2xl p-4 space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs sm:text-sm font-semibold text-white">${escapeHtml(d.title)}</div>
+                  <div class="text-[11px] text-slate-400 font-mono mt-0.5">${escapeHtml(d.date)} · Confidence: ${d.confidence}%</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold border ${badge}">${d.status === 'reviewed' ? escapeHtml(d.outcome) : 'Pending'}</span>
+              </div>
+              <div class="text-xs text-slate-300"><span class="text-gold-300 font-semibold">Assumptions:</span> ${escapeHtml(d.assumptions)}</div>
+              <div class="text-xs text-slate-300"><span class="text-rose-300 font-semibold">Pre-Mortem:</span> ${escapeHtml(d.premortem)}</div>
+              <div class="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-dec-outcome="${d.id}|Success" class="px-2.5 py-1 rounded-lg text-[11px] bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/25">Mark Win</button>
+                  <button type="button" data-dec-outcome="${d.id}|Mixed" class="px-2.5 py-1 rounded-lg text-[11px] bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/25">Mixed</button>
+                  <button type="button" data-dec-outcome="${d.id}|Miss" class="px-2.5 py-1 rounded-lg text-[11px] bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25">Miss</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" data-dec-challenge="${d.id}" class="px-2.5 py-1 rounded-lg text-[11px] bg-obsidian-800 text-gold-300 border border-gold-400/25">Stress-Test</button>
+                  <button type="button" data-dec-delete="${d.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400" aria-label="Delete decision"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      // ==================== SKILL ACADEMY ====================
+      function renderSkillAcademy() {
+        updateGlobalIndicators();
+        const grid = document.getElementById('skills-grid');
+        if (!state.skills.length) {
+          grid.innerHTML = '<div class="gold-card rounded-2xl p-6 text-center text-xs text-slate-400 md:col-span-2">No skill tracks yet. Add a practical skill above.</div>';
+          return;
+        }
+        grid.innerHTML = state.skills.map(sk => {
+          const pct = Math.min(100, Math.round((sk.hours / Math.max(1, sk.targetHours)) * 100));
+          const lvl = Math.floor(sk.hours / 5) + 1;
+          return `
+            <div class="gold-card rounded-2xl p-4 sm:p-5 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-sm font-semibold text-white">${escapeHtml(sk.name)}</div>
+                  <div class="text-[11px] text-gold-300 font-mono mt-0.5">Level ${lvl} · ${sk.hours.toFixed(1)}h / ${sk.targetHours}h (${sk.sessions} sessions)</div>
+                </div>
+                <button type="button" data-del-skill="${sk.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400" aria-label="Delete skill"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+              <div class="w-full h-2 rounded-full bg-obsidian-950 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-gold-500 to-gold-300 rounded-full transition-all" style="width:${pct}%"></div>
+              </div>
+              <div class="text-xs text-slate-300 bg-obsidian-950/75 p-2.5 rounded-xl border border-white/5">
+                <span class="text-amber-300 font-semibold">Current Bottleneck:</span> ${escapeHtml(sk.bottleneck)}
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <button type="button" data-log-skill="${sk.id}|0.5" class="flex-1 py-1.5 rounded-lg bg-gold-400/15 hover:bg-gold-400/25 text-gold-200 border border-gold-400/30 text-xs font-medium">+30m Practice</button>
+                <button type="button" data-log-skill="${sk.id}|1" class="flex-1 py-1.5 rounded-lg bg-gold-400 hover:bg-gold-300 text-obsidian-950 text-xs font-semibold">+1h Deep Drill</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+        lucide.createIcons();
+      }
+
+      // ==================== RESEARCH LAB ====================
+      function renderResearchLab() {
+        updateGlobalIndicators();
+        const list = document.getElementById('research-list');
+        if (!state.research.length) {
+          list.innerHTML = '<div class="gold-card rounded-2xl p-6 text-center text-xs text-slate-400">No investigations logged yet.</div>';
+          return;
+        }
+        list.innerHTML = state.research.map(r => `
+          <div class="gold-card rounded-2xl p-4 space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="text-sm font-semibold text-white">${escapeHtml(r.question)}</div>
+              <button type="button" data-del-research="${r.id}" class="p-1 rounded-lg text-slate-500 hover:text-rose-400" aria-label="Delete research"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+            </div>
+            <div class="text-xs text-slate-300"><span class="text-gold-300 font-semibold">Synthesis:</span> ${escapeHtml(r.hypothesis)}</div>
+            <div class="text-xs text-slate-300"><span class="text-rose-300 font-semibold">Falsification / Counter:</span> ${escapeHtml(r.counter)}</div>
+            <div class="pt-2 border-t border-white/5 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${(r.sources || []).map(src => `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gold-400/10 border border-gold-400/30 text-[11px] text-gold-200 hover:bg-gold-400/20"><i data-lucide="external-link" class="w-3 h-3"></i><span>${escapeHtml(src.title)}</span></a>`).join('')}
+              </div>
+              <button type="button" data-export-research="${r.id}" class="px-2.5 py-1 rounded-lg text-[11px] bg-obsidian-800 hover:bg-gold-400/20 text-gold-200 border border-white/10">Send to Second Brain</button>
+            </div>
+          </div>
+        `).join('');
+        lucide.createIcons();
+      }
+
+      // ==================== SELF-MASTERY ====================
+      function renderSelfMastery() {
+        updateGlobalIndicators();
+        const today = todayISO();
+        const stats = getTodayHabitStats();
+        document.getElementById('mastery-score-badge').textContent = stats.pct + '% Today';
+        document.getElementById('focus-total-logged').textContent = state.focusMinutesLogged + ' min';
+
+        const listEl = document.getElementById('mastery-habits-list');
+        if (!state.habits.length) {
+          listEl.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center">No habits yet. Add your first daily discipline above.</div>';
+        } else {
+          listEl.innerHTML = state.habits.map(h => {
+            const done = h.history.includes(today);
+            const streak = calcStreak(h.history);
+            return `
+              <div class="flex items-center justify-between gap-3 p-3 rounded-xl border transition-all ${done ? 'bg-gold-400/10 border-gold-400/35' : 'bg-obsidian-950/75 border-white/5'}">
+                <button type="button" data-toggle-habit="${h.id}" class="flex items-center gap-3 flex-1 text-left min-w-0">
+                  <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${done ? 'bg-gold-400 text-obsidian-950' : 'border border-slate-600'}">
+                    ${done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="text-xs sm:text-sm font-medium truncate ${done ? 'text-gold-200 line-through' : 'text-white'}">${escapeHtml(h.name)}</div>
+                    <div class="text-[11px] text-slate-400">${escapeHtml(h.category)} · Streak: <span class="text-gold-300 font-mono">${streak}d</span></div>
+                  </div>
+                </button>
+                <button type="button" data-delete-habit="${h.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10" aria-label="Delete Habit">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const refEl = document.getElementById('reflection-history');
+        refEl.innerHTML = !state.reflections.length
+          ? '<div class="text-[11px] text-slate-500">No reflections logged yet.</div>'
+          : state.reflections.slice(0, 6).map(r => `
+              <div class="p-3 rounded-xl bg-obsidian-950/75 border border-white/5 text-xs space-y-1">
+                <div class="text-[10px] font-mono text-gold-300">${escapeHtml(r.date)}</div>
+                <div><span class="text-emerald-300 font-semibold">Win:</span> ${escapeHtml(r.win)}</div>
+                <div><span class="text-amber-300 font-semibold">Friction:</span> ${escapeHtml(r.friction)}</div>
+              </div>
+            `).join('');
+        lucide.createIcons();
+      }
+
+      // ==================== BUSINESS LAB ====================
+      function updateBizCalc() {
+        const price = Math.max(0, Number(document.getElementById('biz-price').value) || 0);
+        const vCost = Math.max(0, Number(document.getElementById('biz-var-cost').value) || 0);
+        const fCost = Math.max(0, Number(document.getElementById('biz-fixed-cost').value) || 0);
+        const units = Math.max(0, Number(document.getElementById('biz-units').value) || 0);
+        const contrib = price - vCost;
+        const margin = price > 0 ? Math.round((contrib / price) * 100) : 0;
+        const net = (contrib * units) - fCost;
+        const be = contrib > 0 ? Math.ceil(fCost / contrib) : (fCost === 0 ? 0 : '∞');
+
+        document.getElementById('biz-margin-out').textContent = margin + '%';
+        const profitEl = document.getElementById('biz-profit-out');
+        profitEl.textContent = (net < 0 ? '-$' : '$') + Math.abs(net).toFixed(0);
+        profitEl.className = 'text-sm font-bold font-mono ' + (net >= 0 ? 'text-emerald-300' : 'text-rose-300');
+        document.getElementById('biz-breakeven-out').textContent = be === '∞' ? '∞' : be + ' u';
+      }
+
+      function renderBusinessLab() {
+        updateGlobalIndicators();
+        updateBizCalc();
+        const list = document.getElementById('ventures-list');
+        if (!state.ventures.length) {
+          list.innerHTML = '<div class="gold-card rounded-2xl p-6 text-center text-xs text-slate-400">No ventures or experiments logged yet.</div>';
+          return;
+        }
+        list.innerHTML = state.ventures.map(v => `
+          <div class="gold-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-semibold text-white">${escapeHtml(v.name)}</div>
+                <div class="text-[11px] font-mono text-slate-400">${escapeHtml(v.date)}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-gold-400/15 text-gold-300 border border-gold-400/30">${escapeHtml(v.stage)}</span>
+                <button type="button" data-del-venture="${v.id}" class="p-1 text-slate-500 hover:text-rose-400" aria-label="Delete venture"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(v.hypothesis)}</p>
+            <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-2">
+              <div class="flex gap-1.5">
+                <button type="button" data-ven-stage="${v.id}|Testing" class="px-2 py-1 rounded-lg text-[10px] bg-obsidian-800 text-slate-300 hover:text-gold-200">Testing</button>
+                <button type="button" data-ven-stage="${v.id}|Validated" class="px-2 py-1 rounded-lg text-[10px] bg-emerald-500/15 text-emerald-300">Validated</button>
+                <button type="button" data-ven-stage="${v.id}|Paused" class="px-2 py-1 rounded-lg text-[10px] bg-obsidian-800 text-slate-400">Paused</button>
+              </div>
+              <button type="button" data-ven-challenge="${v.id}" class="px-2.5 py-1 rounded-lg text-[11px] bg-obsidian-800 text-gold-300 border border-gold-400/25">Stress-Test</button>
+            </div>
+          </div>
+        `).join('');
+        lucide.createIcons();
+      }
+
+      // ==================== LIFE ANALYTICS (PERSONAL PERFORMANCE ENGINE) ====================
+      function renderLifeAnalytics() {
+        updateGlobalIndicators();
+        const domains = Object.keys(state.gymStats);
+        const scores = domains.map(d => state.gymStats[d].mastery);
+
+        if (masteryChartInstance) masteryChartInstance.destroy();
+        const ctx1 = document.getElementById('analytics-mastery-chart').getContext('2d');
+        masteryChartInstance = new Chart(ctx1, {
+          type: 'bar',
+          data: {
+            labels: domains.map(d => d.split(' ')[0]),
+            datasets: [{
+              label: 'Mastery %',
+              data: scores,
+              backgroundColor: 'rgba(229, 193, 88, 0.55)',
+              borderColor: '#E5C158',
+              borderWidth: 1.5,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9499A6' } },
+              x: { grid: { display: false }, ticks: { color: '#D5D3CA' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        const { edges } = buildGraphData();
+        if (outputChartInstance) outputChartInstance.destroy();
+        const ctx2 = document.getElementById('analytics-output-chart').getContext('2d');
+        outputChartInstance = new Chart(ctx2, {
+          type: 'bar',
+          data: {
+            labels: ['Notes', 'Links', 'Decisions', 'Skills', 'Research', 'Ventures'],
+            datasets: [{
+              label: 'Count',
+              data: [state.notes.length, edges.length, state.decisions.length, state.skills.length, state.research.length, state.ventures.length],
+              backgroundColor: ['rgba(229,193,88,0.65)', 'rgba(245,225,164,0.55)', 'rgba(16,185,129,0.5)', 'rgba(59,130,246,0.5)', 'rgba(168,85,247,0.5)', 'rgba(245,158,11,0.55)'],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.06)' }, ticks: { color: '#9499A6', precision: 0 } },
+              x: { grid: { display: false }, ticks: { color: '#D5D3CA' } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+
+        const weak = getWeakestDomain();
+        const totalAttempts = Object.values(state.gymStats).reduce((a, b) => a + b.attempts, 0);
+        const totalOverconf = Object.values(state.gymStats).reduce((a, b) => a + b.overconfident, 0);
+        const reviewedDecs = state.decisions.filter(d => d.status === 'reviewed');
+        const decWins = reviewedDecs.filter(d => d.outcome === 'Success').length;
+        const totalSkillHrs = state.skills.reduce((a, b) => a + b.hours, 0);
+
+        document.getElementById('analytics-diagnostics').innerHTML = [
+          `<div class="p-3.5 rounded-xl bg-obsidian-950/80 border border-white/5"><div class="text-gold-300 font-semibold mb-1">Adaptive Reasoning Priority</div><p class="text-slate-300">Lowest mastery is <span class="text-white font-semibold">${escapeHtml(weak.domain)}</span> (${weak.mastery}%). Brain Gym will automatically weight this domain higher until it crosses 70%.</p></div>`,
+          `<div class="p-3.5 rounded-xl bg-obsidian-950/80 border border-white/5"><div class="text-gold-300 font-semibold mb-1">Overconfidence Detector</div><p class="text-slate-300">${totalAttempts === 0 ? 'Complete Brain Gym drills with the confidence slider to detect overconfidence patterns.' : totalOverconf + ' high-confidence misses across ' + totalAttempts + ' attempts (' + Math.round((totalOverconf / totalAttempts) * 100) + '%).'}</p></div>`,
+          `<div class="p-3.5 rounded-xl bg-obsidian-950/80 border border-white/5"><div class="text-gold-300 font-semibold mb-1">Decision Calibration</div><p class="text-slate-300">${reviewedDecs.length ? decWins + '/' + reviewedDecs.length + ' reviewed decisions succeeded (' + Math.round((decWins / reviewedDecs.length) * 100) + '%).' : state.decisions.length + ' active decision(s) logged — review outcomes in Decision Lab to calibrate judgment.'}</p></div>`,
+          `<div class="p-3.5 rounded-xl bg-obsidian-950/80 border border-white/5"><div class="text-gold-300 font-semibold mb-1">Execution &amp; Deliberate Practice</div><p class="text-slate-300">${totalSkillHrs.toFixed(1)}h deliberate skill practice + ${state.focusMinutesLogged}m deep work logged locally across ${state.habits.length} daily habits.</p></div>`
+        ].join('');
+      }
+
+      // ==================== TIMER & AI ENGINE ====================
+      function formatTimer(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
+      function updateTimerDisplay() { document.getElementById('focus-timer-display').textContent = formatTimer(timerRemainingSec); }
+      function stopFocusTimer() {
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        timerRunning = false;
+        document.getElementById('focus-start-btn').textContent = 'Start Focus';
+      }
+
+      function localSocraticCritique(userText) {
+        return [
+          '1. Hidden Assumption Test: What single premise inside "' + userText.slice(0, 70) + (userText.length > 70 ? '…' : '') + '" must be true for this to work—and what if it is only 50% true?',
+          '2. Second-Order Check: If you follow this path for 90 days, what unintended bottleneck, maintenance cost, or opportunity cost appears?',
+          '3. Falsification Criteria: What concrete, measurable evidence would prove this wrong within 7 days?',
+          '4. Traceable Source Check: Which factual claim here still needs a primary source URL before acting on it?'
+        ].join('\n\n');
+      }
+
+      async function callFreeAI(systemPrompt, userPrompt) {
+        const { provider, apiKey } = state.aiConfig;
+        if (!apiKey || provider === 'local') return null;
+        try {
+          if (provider === 'gemini') {
+            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey), {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents: [{ parts: [{ text: userPrompt }] }] })
+            });
+            if (!res.ok) throw new Error('Gemini API ' + res.status);
+            const data = await res.json();
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+          }
+          if (provider === 'groq') {
+            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+              body: JSON.stringify({ model: 'llama-3.3-70b-versatile', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }], temperature: 0.6 })
+            });
+            if (!res.ok) throw new Error('Groq API ' + res.status);
+            const data = await res.json();
+            return data.choices?.[0]?.message?.content || null;
+          }
+          if (provider === 'openrouter') {
+            const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+              method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + apiKey },
+              body: JSON.stringify({ model: 'meta-llama/llama-3.3-70b-instruct:free', messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }] })
+            });
+            if (!res.ok) throw new Error('OpenRouter ' + res.status);
+            const data = await res.json();
+            return data.choices?.[0]?.message?.content || null;
+          }
+        } catch (err) {
+          showToast('API error (' + err.message + ') — using Local Socratic Engine.', 'error');
+          return null;
+        }
+        return null;
+      }
+
+      function appendChallengerMsg(role, text) {
+        const box = document.getElementById('challenger-messages');
+        const div = document.createElement('div');
+        div.className = role === 'user'
+          ? 'ml-8 p-3 rounded-xl bg-gold-400/15 border border-gold-400/30 text-gold-100 whitespace-pre-wrap'
+          : 'mr-4 p-3.5 rounded-xl bg-obsidian-950 border border-white/10 text-slate-200 whitespace-pre-wrap leading-relaxed';
+        div.textContent = text;
+        box.appendChild(div);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function openChallengerModal(prefillText) {
+        document.getElementById('challenger-modal').classList.remove('hidden');
+        const box = document.getElementById('challenger-messages');
+        if (!box.children.length) {
+          appendChallengerMsg('ai', 'I am your Socratic Challenger. Drop an assumption, strategy, or note—I will stress-test your logic, expose blind spots, and demand traceable evidence instead of agreeing with you.');
+        }
+        if (prefillText) document.getElementById('challenger-input').value = prefillText;
+        document.getElementById('challenger-input').focus();
+      }
+
+      // ==================== EVENT WIRING ====================
+      document.querySelectorAll('[data-nav]').forEach(btn => btn.addEventListener('click', () => switchView(btn.getAttribute('data-nav'))));
+      document.querySelectorAll('[data-nav-jump]').forEach(btn => btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-nav-jump');
+        if (target === 'second-brain') sbMode = 'graph';
+        switchView(target);
+      }));
+
+      // Mobile drawer
+      const drawer = document.getElementById('mobile-drawer');
+      document.getElementById('open-mobile-drawer').addEventListener('click', () => drawer.classList.remove('hidden'));
+      document.getElementById('open-mobile-drawer-bottom').addEventListener('click', () => drawer.classList.remove('hidden'));
+      document.getElementById('close-mobile-drawer').addEventListener('click', () => drawer.classList.add('hidden'));
+      document.querySelectorAll('[data-drawer-nav]').forEach(btn => btn.addEventListener('click', () => {
+        drawer.classList.add('hidden');
+        switchView(btn.getAttribute('data-drawer-nav'));
+      }));
+
+      // Quick Capture
+      document.getElementById('quick-capture-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('quick-capture-title').value.trim();
+        const body = document.getElementById('quick-capture-body').value.trim();
+        const rawTag = document.getElementById('quick-capture-tag').value.trim().replace(/^#/, '');
+        if (!title || !body) return;
+        const newNote = { id: 'n_' + Date.now(), title, body, tags: rawTag ? [rawTag.toLowerCase()] : ['capture'], source: '', updatedAt: todayISO() };
+        state.notes.unshift(newNote);
+        selectedNoteId = newNote.id;
+        saveState();
+        e.target.reset();
+        showToast('Captured "' + title + '" to Second Brain');
+        renderDashboard();
+      });
+
+      document.getElementById('dash-start-adaptive').addEventListener('click', () => { activeDrill = pickAdaptiveDrill(null); drillAnswered = false; switchView('brain-gym'); });
+      document.getElementById('dash-habits-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-dash-toggle-habit]');
+        if (!btn) return;
+        toggleHabitToday(btn.getAttribute('data-dash-toggle-habit'));
+        renderDashboard();
+      });
+
+      // Second Brain events
+      document.getElementById('sb-tab-notes').addEventListener('click', () => { sbMode = 'notes'; renderSecondBrain(); });
+      document.getElementById('sb-tab-graph').addEventListener('click', () => { sbMode = 'graph'; renderSecondBrain(); });
+      document.getElementById('sb-search').addEventListener('input', () => renderSecondBrain());
+      document.getElementById('sb-find-connections').addEventListener('click', suggestConnections);
+      document.getElementById('sb-close-suggestions').addEventListener('click', () => document.getElementById('sb-suggestions-panel').classList.add('hidden'));
+      document.getElementById('graph-recenter-btn').addEventListener('click', startFullGraph);
+      document.getElementById('sb-suggestions-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-apply-link]');
+        if (!btn) return;
+        const [idA, idB] = btn.getAttribute('data-apply-link').split('|');
+        const a = state.notes.find(n => n.id === idA), b = state.notes.find(n => n.id === idB);
+        if (!a || !b) return;
+        if (!a.body.includes('[[' + b.title + ']]')) { a.body = a.body.trim() + '\n\nRelated: [[' + b.title + ']]'; a.updatedAt = todayISO(); }
+        saveState();
+        showToast('Linked "' + a.title + '" ↔ "' + b.title + '"');
+        suggestConnections();
+        renderSecondBrain();
+      });
+      document.getElementById('sb-tag-filters').addEventListener('click', e => { const btn = e.target.closest('[data-filter-tag]'); if (btn) { activeTagFilter = btn.getAttribute('data-filter-tag'); renderSecondBrain(); } });
+      document.getElementById('sb-notes-list').addEventListener('click', e => { const btn = e.target.closest('[data-select-note]'); if (btn) { selectedNoteId = btn.getAttribute('data-select-note'); renderSecondBrain(); } });
+      document.getElementById('note-backlinks').addEventListener('click', e => { const btn = e.target.closest('[data-jump-note]'); if (btn) { selectedNoteId = btn.getAttribute('data-jump-note'); renderSecondBrain(); } });
+      document.getElementById('sb-new-note').addEventListener('click', () => {
+        const n = { id: 'n_' + Date.now(), title: 'Untitled Concept ' + (state.notes.length + 1), tags: ['synthesis'], source: '', body: 'Synthesize your idea and connect it with [[' + (state.notes[0]?.title || 'First Principles Thinking') + ']].', updatedAt: todayISO() };
+        state.notes.unshift(n); selectedNoteId = n.id; sbMode = 'notes'; saveState(); renderSecondBrain();
+        document.getElementById('note-editor-title').focus();
+      });
+      document.getElementById('note-save-btn').addEventListener('click', () => {
+        const note = state.notes.find(n => n.id === selectedNoteId);
+        if (!note) return;
+        const t = document.getElementById('note-editor-title').value.trim();
+        if (!t) { showToast('Note title cannot be empty', 'error'); return; }
+        note.title = t;
+        note.tags = document.getElementById('note-editor-tags').value.split(',').map(x => x.trim().replace(/^#/, '').toLowerCase()).filter(Boolean);
+        note.source = document.getElementById('note-editor-source').value.trim();
+        note.body = document.getElementById('note-editor-body').value;
+        note.updatedAt = todayISO();
+        saveState(); showToast('Note saved locally'); renderSecondBrain();
+      });
+      document.getElementById('note-delete-btn').addEventListener('click', () => {
+        if (state.notes.length <= 1) { showToast('Keep at least one note in Second Brain', 'error'); return; }
+        state.notes = state.notes.filter(n => n.id !== selectedNoteId);
+        selectedNoteId = state.notes[0].id; saveState(); showToast('Note deleted'); renderSecondBrain();
+      });
+      document.getElementById('note-challenge-btn').addEventListener('click', () => {
+        const note = state.notes.find(n => n.id === selectedNoteId);
+        if (note) openChallengerModal('Stress-test my note "' + note.title + '": ' + note.body);
+      });
+
+      // Brain Gym events
+      document.getElementById('gym-confidence-slider').addEventListener('input', e => { document.getElementById('gym-confidence-val').textContent = e.target.value + '%'; });
+      document.getElementById('gym-options-list').addEventListener('click', e => { const btn = e.target.closest('[data-drill-opt]'); if (btn) handleDrillAnswer(Number(btn.getAttribute('data-drill-opt'))); });
+      document.getElementById('gym-next-adaptive').addEventListener('click', () => { activeDrill = pickAdaptiveDrill(activeDrill ? activeDrill.id : null); drillAnswered = false; renderActiveDrill(); });
+      document.getElementById('gym-ai-drill-btn').addEventListener('click', async () => {
+        const weak = getWeakestDomain().domain;
+        if (!state.aiConfig.apiKey || state.aiConfig.provider === 'local') {
+          activeDrill = pickAdaptiveDrill(activeDrill ? activeDrill.id : null); drillAnswered = false; renderActiveDrill();
+          showToast('Loaded adaptive local drill for ' + weak + '. Add a free API key in Settings for live AI drills.');
+          return;
+        }
+        showToast('Generating custom AI drill for ' + weak + '...');
+        const raw = await callFreeAI('Return ONLY valid JSON with keys: title, prompt, options (array of 4 strings), correctIndex (0-3), explanation. No markdown.', 'Create one sharp multiple-choice reasoning scenario testing ' + weak + '.');
+        if (raw) {
+          try {
+            const p = JSON.parse(raw.replace(/```json|```/g, '').trim());
+            if (p.title && p.prompt && Array.isArray(p.options) && p.options.length === 4) {
+              activeDrill = { id: 'ai_' + Date.now(), domain: weak, ...p }; drillAnswered = false; renderActiveDrill();
+              showToast('Custom AI drill ready!'); return;
+            }
+          } catch (e) { showToast('Could not parse AI drill — using local drill.', 'error'); }
+        }
+        activeDrill = pickAdaptiveDrill(activeDrill ? activeDrill.id : null); drillAnswered = false; renderActiveDrill();
+      });
+
+      // Decision Lab events
+      document.getElementById('dec-confidence').addEventListener('input', e => { document.getElementById('dec-confidence-val').textContent = e.target.value + '%'; });
+      document.getElementById('decision-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.decisions.unshift({
+          id: 'dec_' + Date.now(), date: todayISO(),
+          title: document.getElementById('dec-title').value.trim(),
+          assumptions: document.getElementById('dec-assumptions').value.trim(),
+          premortem: document.getElementById('dec-premortem').value.trim(),
+          confidence: Number(document.getElementById('dec-confidence').value),
+          status: 'pending', outcome: ''
+        });
+        saveState(); e.target.reset(); document.getElementById('dec-confidence-val').textContent = '70%';
+        showToast('Decision logged with pre-mortem'); renderDecisionLab();
+      });
+      document.querySelectorAll('[data-dec-filter]').forEach(btn => btn.addEventListener('click', () => {
+        decisionFilter = btn.getAttribute('data-dec-filter');
+        document.querySelectorAll('[data-dec-filter]').forEach(b => {
+          b.className = 'dec-filter-btn px-2.5 py-1 rounded-lg text-[11px] ' + (b === btn ? 'bg-gold-400/20 text-gold-200 border border-gold-400/30' : 'bg-obsidian-900 text-slate-400 border border-white/10');
+        });
+        renderDecisionLab();
+      }));
+      document.getElementById('decision-list').addEventListener('click', e => {
+        const outBtn = e.target.closest('[data-dec-outcome]');
+        if (outBtn) {
+          const [id, outcome] = outBtn.getAttribute('data-dec-outcome').split('|');
+          const d = state.decisions.find(x => x.id === id);
+          if (d) { d.status = 'reviewed'; d.outcome = outcome; saveState(); showToast('Decision outcome logged: ' + outcome); renderDecisionLab(); }
+          return;
+        }
+        const chBtn = e.target.closest('[data-dec-challenge]');
+        if (chBtn) {
+          const d = state.decisions.find(x => x.id === chBtn.getAttribute('data-dec-challenge'));
+          if (d) openChallengerModal('Pre-mortem stress-test for decision "' + d.title + '". Assumptions: ' + d.assumptions);
+          return;
+        }
+        const delBtn = e.target.closest('[data-dec-delete]');
+        if (delBtn) {
+          state.decisions = state.decisions.filter(x => x.id !== delBtn.getAttribute('data-dec-delete'));
+          saveState(); showToast('Decision removed'); renderDecisionLab();
+        }
+      });
+
+      // Skill Academy events
+      document.getElementById('skill-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.skills.unshift({
+          id: 'sk_' + Date.now(),
+          name: document.getElementById('skill-name').value.trim(),
+          bottleneck: document.getElementById('skill-bottleneck').value.trim(),
+          hours: 0, targetHours: Math.max(1, Number(document.getElementById('skill-target-hrs').value) || 20), sessions: 0
+        });
+        saveState(); e.target.reset(); showToast('Skill track added'); renderSkillAcademy();
+      });
+      document.getElementById('skills-grid').addEventListener('click', e => {
+        const logBtn = e.target.closest('[data-log-skill]');
+        if (logBtn) {
+          const [id, hrs] = logBtn.getAttribute('data-log-skill').split('|');
+          const sk = state.skills.find(x => x.id === id);
+          if (sk) { sk.hours += Number(hrs); sk.sessions += 1; saveState(); showToast('Logged +' + hrs + 'h on ' + sk.name); renderSkillAcademy(); }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-skill]');
+        if (delBtn) {
+          state.skills = state.skills.filter(x => x.id !== delBtn.getAttribute('data-del-skill'));
+          saveState(); showToast('Skill removed'); renderSkillAcademy();
+        }
+      });
+
+      // Research Lab events
+      document.getElementById('research-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.research.unshift({
+          id: 'res_' + Date.now(), date: todayISO(),
+          question: document.getElementById('res-question').value.trim(),
+          hypothesis: document.getElementById('res-hypothesis').value.trim(),
+          counter: document.getElementById('res-counter').value.trim(),
+          sources: [{ title: document.getElementById('res-source-title').value.trim(), url: document.getElementById('res-source-url').value.trim() }]
+        });
+        saveState(); e.target.reset(); showToast('Investigation saved with traceable source'); renderResearchLab();
+      });
+      document.getElementById('research-list').addEventListener('click', e => {
+        const expBtn = e.target.closest('[data-export-research]');
+        if (expBtn) {
+          const r = state.research.find(x => x.id === expBtn.getAttribute('data-export-research'));
+          if (r) {
+            const note = {
+              id: 'n_' + Date.now(), title: r.question.slice(0, 60), tags: ['research'],
+              source: (r.sources[0]?.title || '') + ' ' + (r.sources[0]?.url || ''),
+              body: 'Synthesis: ' + r.hypothesis + '\n\nCounter-Evidence: ' + r.counter,
+              updatedAt: todayISO()
+            };
+            state.notes.unshift(note); selectedNoteId = note.id; saveState();
+            showToast('Exported research synthesis to Second Brain');
+          }
+          return;
+        }
+        const delBtn = e.target.closest('[data-del-research]');
+        if (delBtn) {
+          state.research = state.research.filter(x => x.id !== delBtn.getAttribute('data-del-research'));
+          saveState(); showToast('Investigation deleted'); renderResearchLab();
+        }
+      });
+
+      // Self-Mastery events
+      function toggleHabitToday(habitId) {
+        const h = state.habits.find(x => x.id === habitId);
+        if (!h) return;
+        const today = todayISO();
+        const idx = h.history.indexOf(today);
+        if (idx >= 0) h.history.splice(idx, 1); else h.history.push(today);
+        saveState();
+      }
+      document.getElementById('add-habit-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('new-habit-name').value.trim();
+        if (!name) return;
+        state.habits.push({ id: 'h_' + Date.now(), name, category: document.getElementById('new-habit-category').value, history: [] });
+        saveState(); e.target.reset(); showToast('Habit added'); renderSelfMastery();
+      });
+      document.getElementById('mastery-habits-list').addEventListener('click', e => {
+        const tBtn = e.target.closest('[data-toggle-habit]');
+        if (tBtn) { toggleHabitToday(tBtn.getAttribute('data-toggle-habit')); renderSelfMastery(); return; }
+        const dBtn = e.target.closest('[data-delete-habit]');
+        if (dBtn) { state.habits = state.habits.filter(h => h.id !== dBtn.getAttribute('data-delete-habit')); saveState(); showToast('Habit removed'); renderSelfMastery(); }
+      });
+      document.getElementById('reflection-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.reflections.unshift({ date: todayISO(), win: document.getElementById('reflection-win').value.trim(), friction: document.getElementById('reflection-friction').value.trim() });
+        saveState(); e.target.reset(); showToast('Reflection logged'); renderSelfMastery();
+      });
+
+      // Timer events
+      document.querySelectorAll('.timer-preset').forEach(btn => btn.addEventListener('click', () => {
+        stopFocusTimer();
+        timerTotalSec = Number(btn.getAttribute('data-timer-mins')) * 60;
+        timerRemainingSec = timerTotalSec;
+        updateTimerDisplay();
+        document.querySelectorAll('.timer-preset').forEach(b => {
+          b.className = 'timer-preset px-2.5 py-1 rounded-lg text-xs ' + (b === btn ? 'bg-gold-400/20 text-gold-200 border border-gold-400/40' : 'bg-obsidian-800 text-slate-300 border border-white/10 hover:border-gold-400/40');
+        });
+      }));
+      document.getElementById('focus-start-btn').addEventListener('click', () => {
+        if (timerRunning) { stopFocusTimer(); return; }
+        timerRunning = true;
+        document.getElementById('focus-start-btn').textContent = 'Pause';
+        timerInterval = setInterval(() => {
+          timerRemainingSec -= 1; updateTimerDisplay();
+          if (timerRemainingSec <= 0) {
+            stopFocusTimer();
+            const mins = Math.round(timerTotalSec / 60);
+            state.focusMinutesLogged += mins; saveState();
+            timerRemainingSec = timerTotalSec; updateTimerDisplay(); updateGlobalIndicators();
+            document.getElementById('focus-total-logged').textContent = state.focusMinutesLogged + ' min';
+            showToast('Deep Work complete (+' + mins + 'm logged)!');
+          }
+        }, 1000);
+      });
+      document.getElementById('focus-reset-btn').addEventListener('click', () => { stopFocusTimer(); timerRemainingSec = timerTotalSec; updateTimerDisplay(); });
+
+      // Business Lab events
+      ['biz-price', 'biz-var-cost', 'biz-fixed-cost', 'biz-units'].forEach(id => document.getElementById(id).addEventListener('input', updateBizCalc));
+      document.getElementById('venture-form').addEventListener('submit', e => {
+        e.preventDefault();
+        state.ventures.unshift({ id: 'ven_' + Date.now(), date: todayISO(), name: document.getElementById('ven-name').value.trim(), hypothesis: document.getElementById('ven-hypothesis').value.trim(), stage: document.getElementById('ven-stage').value });
+        saveState(); e.target.reset(); showToast('Experiment added'); renderBusinessLab();
+      });
+      document.getElementById('ventures-list').addEventListener('click', e => {
+        const stBtn = e.target.closest('[data-ven-stage]');
+        if (stBtn) {
+          const [id, stage] = stBtn.getAttribute('data-ven-stage').split('|');
+          const v = state.ventures.find(x => x.id === id);
+          if (v) { v.stage = stage; saveState(); showToast('Stage updated: ' + stage); renderBusinessLab(); }
+          return;
+        }
+        const chBtn = e.target.closest('[data-ven-challenge]');
+        if (chBtn) {
+          const v = state.ventures.find(x => x.id === chBtn.getAttribute('data-ven-challenge'));
+          if (v) openChallengerModal('Stress-test business hypothesis "' + v.name + '": ' + v.hypothesis);
+          return;
+        }
+        const dBtn = e.target.closest('[data-del-venture]');
+        if (dBtn) { state.ventures = state.ventures.filter(x => x.id !== dBtn.getAttribute('data-del-venture')); saveState(); showToast('Venture deleted'); renderBusinessLab(); }
+      });
+
+      // Challenger Modal events
+      document.getElementById('open-challenger-sidebar').addEventListener('click', () => openChallengerModal(''));
+      document.getElementById('open-challenger-top').addEventListener('click', () => openChallengerModal(''));
+      document.getElementById('close-challenger-modal').addEventListener('click', () => document.getElementById('challenger-modal').classList.add('hidden'));
+      document.getElementById('challenger-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const input = document.getElementById('challenger-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        appendChallengerMsg('user', text);
+        const aiReply = await callFreeAI('You are the APEX OS Socratic Challenger. Never blindly agree. Challenge the user’s weakest assumption, point out second-order risks, and ask 2 sharp questions demanding traceable evidence. Be concise.', text);
+        appendChallengerMsg('ai', aiReply || localSocraticCritique(text));
+      });
+
+      // Settings Modal events
+      function openSettings() {
+        document.getElementById('settings-ai-provider').value = state.aiConfig.provider || 'local';
+        document.getElementById('settings-ai-key').value = state.aiConfig.apiKey || '';
+        document.getElementById('reset-confirm-box').classList.add('hidden');
+        document.getElementById('settings-modal').classList.remove('hidden');
+      }
+      document.getElementById('open-settings-sidebar').addEventListener('click', openSettings);
+      document.getElementById('open-settings-top').addEventListener('click', openSettings);
+      document.getElementById('close-settings-modal').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
+      document.getElementById('settings-save-ai').addEventListener('click', () => {
+        state.aiConfig.provider = document.getElementById('settings-ai-provider').value;
+        state.aiConfig.apiKey = document.getElementById('settings-ai-key').value.trim();
+        saveState(); updateGlobalIndicators(); showToast('AI configuration saved locally');
+      });
+      document.getElementById('settings-export-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'apex-os-backup-' + todayISO() + '.json';
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        showToast('Backup JSON exported');
+      });
+      document.getElementById('settings-import-input').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!Array.isArray(imported.notes)) throw new Error('Invalid backup');
+            state = imported; selectedNoteId = state.notes[0]?.id || null; saveState();
+            showToast('Backup imported successfully');
+            document.getElementById('settings-modal').classList.add('hidden');
+            switchView(currentView);
+          } catch (err) { showToast('Import failed: invalid JSON backup', 'error'); }
+        };
+        reader.readAsText(file); e.target.value = '';
+      });
+      document.getElementById('settings-reset-btn').addEventListener('click', () => document.getElementById('reset-confirm-box').classList.remove('hidden'));
+      document.getElementById('reset-cancel-btn').addEventListener('click', () => document.getElementById('reset-confirm-box').classList.add('hidden'));
+      document.getElementById('reset-confirm-btn').addEventListener('click', () => {
+        state = createStarterState(); selectedNoteId = state.notes[0].id; activeDrill = null; saveState();
+        document.getElementById('reset-confirm-box').classList.add('hidden');
+        document.getElementById('settings-modal').classList.add('hidden');
+        showToast('APEX OS reset to starter data');
+        switchView('dashboard');
+      });
+
+      window.addEventListener('resize', () => {
+        if (currentView === 'dashboard') startMiniGraph();
+        if (currentView === 'second-brain' && sbMode === 'graph') startFullGraph();
+      });
+
+      switchView('dashboard');
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
