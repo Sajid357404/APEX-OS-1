@@ -7961,13 +7961,53 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
         if (!apiKey || provider === 'local') return null;
         try {
           if (provider === 'gemini') {
-            const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey), {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ systemInstruction: { parts: [{ text: systemPrompt }] }, contents: [{ parts: [{ text: userPrompt }] }] })
+            const payload = JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ parts: [{ text: userPrompt }] }]
             });
-            if (!res.ok) throw new Error('Gemini API ' + res.status);
-            const data = await res.json();
-            return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+            const tryGeminiModel = async (fullModelName) => {
+              const name = fullModelName.startsWith('models/') ? fullModelName : ('models/' + fullModelName);
+              return fetch('https://generativelanguage.googleapis.com/v1beta/' + name + ':generateContent?key=' + encodeURIComponent(apiKey), {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload
+              });
+            };
+            // Try cached working model first, then current active Gemini Flash models
+            const candidates = window._apexWorkingGeminiModel
+              ? [window._apexWorkingGeminiModel]
+              : ['models/gemini-3.6-flash', 'models/gemini-3.8-flash', 'models/gemini-2.5-flash', 'models/gemini-3.1-flash-lite'];
+            let lastStatus = 0;
+            for (const m of candidates) {
+              const res = await tryGeminiModel(m);
+              if (res.ok) {
+                window._apexWorkingGeminiModel = m;
+                const data = await res.json();
+                return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+              }
+              lastStatus = res.status;
+              if (res.status !== 404) throw new Error('Gemini API ' + res.status);
+            }
+            // Dynamic fallback: auto-discover an active generateContent Flash model on this API key
+            const listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey));
+            if (listRes.ok) {
+              const listData = await listRes.json();
+              const valid = (listData.models || []).filter(m =>
+                Array.isArray(m.supportedGenerationMethods) &&
+                m.supportedGenerationMethods.includes('generateContent') &&
+                /gemini/i.test(m.name) &&
+                !/embedding|imagen|veo|tts|audio|live|aqa/i.test(m.name)
+              );
+              const flashFirst = valid.sort((a, b) => (/flash/i.test(b.name) ? 1 : 0) - (/flash/i.test(a.name) ? 1 : 0));
+              for (const m of flashFirst.slice(0, 4)) {
+                const res = await tryGeminiModel(m.name);
+                if (res.ok) {
+                  window._apexWorkingGeminiModel = m.name;
+                  const data = await res.json();
+                  return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
+                }
+                lastStatus = res.status;
+              }
+            }
+            throw new Error('Gemini API ' + (lastStatus || 404));
           }
           if (provider === 'groq') {
             const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
