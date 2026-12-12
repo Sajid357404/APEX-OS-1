@@ -1,4 +1,4 @@
-const CACHE_NAME = 'apex-os-cache-v8';
+const CACHE_NAME = 'apex-os-cache-v9';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {

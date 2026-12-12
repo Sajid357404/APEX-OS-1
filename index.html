@@ -1890,6 +1890,7 @@
 
       function showToast(msg, type) {
         const container = document.getElementById('toast-container');
+        while (container.children.length >= 2) container.firstElementChild.remove();
         const el = document.createElement('div');
         const cls = type === 'error' ? 'border-rose-500/40 text-rose-200' : 'border-gold-400/40 text-gold-200';
         el.className = 'pointer-events-auto px-4 py-2.5 rounded-xl bg-obsidian-900/95 border ' + cls + ' text-xs font-medium shadow-2xl transition-all';
@@ -7984,6 +7985,7 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
                 return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
               }
               lastStatus = res.status;
+              if (res.status === 429) { window._apexWorkingGeminiModel = null; continue; }
               if (res.status !== 404) throw new Error('Gemini API ' + res.status);
             }
             // Dynamic fallback: auto-discover an active generateContent Flash model on this API key
@@ -8028,7 +8030,10 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
             return data.choices?.[0]?.message?.content || null;
           }
         } catch (err) {
-          showToast('API error (' + err.message + ') — using Local Socratic Engine.', 'error');
+          const msg = /429/.test(err.message)
+            ? 'Gemini free-tier rate limit (429) — wait ~60s or switch to a free Groq key in Settings.'
+            : 'API error (' + err.message + ') — using Local Socratic Engine.';
+          showToast(msg, 'error');
           return null;
         }
         return null;
