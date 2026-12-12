@@ -1312,7 +1312,11 @@
             </select>
             <input id="settings-ai-key" type="password" placeholder="Paste your free API key..." class="sm:col-span-2 bg-obsidian-950 border border-white/10 rounded-xl px-3 py-2 text-white placeholder-slate-500" />
           </div>
-          <button type="button" id="settings-save-ai" class="px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold transition-all">Save AI Configuration</button>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="settings-save-ai" class="px-4 py-2 rounded-xl bg-gold-400 hover:bg-gold-300 text-obsidian-950 font-semibold transition-all">Save AI Configuration</button>
+            <button type="button" id="settings-test-ai" class="px-3.5 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-200 border border-gold-400/30 font-semibold transition-all">Test AI Connection</button>
+          </div>
+          <div id="settings-ai-test-out" class="hidden p-2.5 rounded-xl text-[11px] font-mono border"></div>
         </div>
 
         <div class="pt-4 border-t border-white/10 space-y-3">
@@ -4503,7 +4507,7 @@ Return ONLY valid raw JSON (no markdown fences) with this schema:
         else renderSkillAcademy();
       }
 
-      async function openClassroomLesson(lessonId) {
+      async function openClassroomLesson(lessonId, forceRegen = false) {
         const course = getActiveCourse();
         const ref = findLessonRef(course, lessonId);
         if (!ref) return;
@@ -4512,7 +4516,7 @@ Return ONLY valid raw JSON (no markdown fences) with this schema:
         saveState();
         switchSaTab('classroom');
 
-        if (!ref.lesson.content) {
+        if (!ref.lesson.content || forceRegen) {
           const box = document.getElementById('sa-classroom-content');
           box.innerHTML = `<div class="gold-card rounded-2xl p-8 text-center space-y-2"><div class="text-sm font-semibold text-gold-200 animate-pulse">AI Instructor is preparing "${escapeHtml(ref.lesson.title)}"...</div><p class="text-xs text-slate-400">Building objectives, step-by-step teaching, worked examples, terminology, and graded assessment.</p></div>`;
 
@@ -4550,6 +4554,7 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
 
           if (!generated) {
             generated = {
+              isFallback: true,
               objectives: [
                 'Understand the core mechanism behind ' + ref.lesson.title + ' in ' + course.skill + '.',
                 'Apply a structured 3-step method instead of guessing.',
@@ -4629,8 +4634,12 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
                 <div class="text-[11px] font-mono text-gold-300">${escapeHtml(course.skill)} · ${escapeHtml(ref.level.title)}</div>
                 <h3 class="text-lg sm:text-xl font-bold text-white mt-0.5">${escapeHtml(L.title)}</h3>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-xs font-mono ${L.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-gold-400/15 text-gold-300 border border-gold-400/30'}">${L.completed ? 'Passed (' + L.score + '%)' : 'In Progress'}</span>
+              <div class="flex items-center gap-2">
+                <button type="button" id="sa-regen-lesson-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-gold-400/15 text-gold-200 border border-gold-400/35 hover:bg-gold-400/25 transition-all">⚡ Regenerate Real AI Lesson</button>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-mono ${L.completed ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'bg-gold-400/15 text-gold-300 border border-gold-400/30'}">${L.completed ? 'Passed (' + L.score + '%)' : 'In Progress'}</span>
+              </div>
             </div>
+            ${(C.isFallback || (C.explanation && C.explanation.includes('Connect your free Gemini or Groq API key'))) ? `<div class="p-3 rounded-xl bg-amber-500/10 border border-amber-400/35 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2"><span><strong>Offline Placeholder Shown:</strong> Your AI API hit a rate limit (429) or wasn't connected when this lesson opened. Wait 60s (or switch to a free Groq key in Settings) and click <strong>Regenerate Real AI Lesson</strong>.</span></div>` : ''}
 
             <!-- 1. Learning Objectives -->
             <div class="space-y-1.5">
@@ -7958,7 +7967,7 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
       }
 
       async function callFreeAI(systemPrompt, userPrompt) {
-        const { provider, apiKey } = state.aiConfig;
+        const provider = state.aiConfig.provider; const apiKey = (state.aiConfig.apiKey || '').trim();
         if (!apiKey || provider === 'local') return null;
         try {
           if (provider === 'gemini') {
@@ -7975,8 +7984,9 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
             // Try cached working model first, then current active Gemini Flash models
             const candidates = window._apexWorkingGeminiModel
               ? [window._apexWorkingGeminiModel]
-              : ['models/gemini-3.6-flash', 'models/gemini-3.8-flash', 'models/gemini-2.5-flash', 'models/gemini-3.1-flash-lite'];
+              : ['models/gemini-2.5-flash', 'models/gemini-3.6-flash', 'models/gemini-3.1-flash-lite'];
             let lastStatus = 0;
+            let hit429Count = 0;
             for (const m of candidates) {
               const res = await tryGeminiModel(m);
               if (res.ok) {
@@ -7985,9 +7995,15 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
                 return data.candidates?.[0]?.content?.parts?.[0]?.text || null;
               }
               lastStatus = res.status;
-              if (res.status === 429) { window._apexWorkingGeminiModel = null; continue; }
+              if (res.status === 429) {
+                window._apexWorkingGeminiModel = null;
+                hit429Count++;
+                if (hit429Count >= 2) throw new Error('Gemini API 429');
+                continue;
+              }
               if (res.status !== 404) throw new Error('Gemini API ' + res.status);
             }
+            if (lastStatus === 429) throw new Error('Gemini API 429');
             // Dynamic fallback: auto-discover an active generateContent Flash model on this API key
             const listRes = await fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(apiKey));
             if (listRes.ok) {
@@ -9365,7 +9381,38 @@ Return ONLY valid raw JSON (no markdown fences) matching this exact schema:
       document.getElementById('open-settings-sidebar').addEventListener('click', openSettings);
       document.getElementById('open-settings-top').addEventListener('click', openSettings);
       document.getElementById('close-settings-modal').addEventListener('click', () => document.getElementById('settings-modal').classList.add('hidden'));
-      document.getElementById('settings-save-ai').addEventListener('click', () => {
+      document.getElementById('settings-test-ai').addEventListener('click', async () => {
+        const out = document.getElementById('settings-ai-test-out');
+        const prov = document.getElementById('settings-ai-provider').value;
+        const key = (document.getElementById('settings-ai-key').value || '').trim();
+        state.aiConfig = { provider: prov, apiKey: key };
+        window._apexWorkingGeminiModel = null;
+        saveState();
+        updateGlobalIndicators();
+        out.classList.remove('hidden');
+        if (prov === 'local' || !key) {
+          out.className = 'p-2.5 rounded-xl text-[11px] font-mono border bg-amber-500/10 border-amber-400/35 text-amber-200';
+          out.textContent = 'Select Gemini, Groq, or OpenRouter and paste your API key first.';
+          return;
+        }
+        out.className = 'p-2.5 rounded-xl text-[11px] font-mono border bg-obsidian-950 border-white/15 text-slate-300';
+        out.textContent = 'Testing ' + prov.toUpperCase() + ' API connection...';
+        const reply = await callFreeAI('Reply with exactly: OK', 'Test');
+        if (reply) {
+          out.className = 'p-2.5 rounded-xl text-[11px] font-mono border bg-emerald-500/10 border-emerald-400/35 text-emerald-200';
+          out.textContent = '✓ Connected! Provider: ' + prov.toUpperCase() + (window._apexWorkingGeminiModel ? ' (' + window._apexWorkingGeminiModel + ')' : '') + ' — Live AI teaching is active.';
+        } else {
+          out.className = 'p-2.5 rounded-xl text-[11px] font-mono border bg-rose-500/10 border-rose-400/35 text-rose-200';
+          out.textContent = '✕ Connection failed (check toast: 429 = Gemini free-tier quota busy; try free Groq key from console.groq.com/keys for 14,400 req/day).';
+        }
+      });
+      document.getElementById('view-skill-academy').addEventListener('click', e => {
+        if (e.target.closest('#sa-regen-lesson-btn') && state.academy.activeLessonId) {
+          openClassroomLesson(state.academy.activeLessonId, true);
+        }
+      });
+
+            document.getElementById('settings-save-ai').addEventListener('click', () => {
         state.aiConfig.provider = document.getElementById('settings-ai-provider').value;
         state.aiConfig.apiKey = document.getElementById('settings-ai-key').value.trim();
         saveState(); updateGlobalIndicators(); showToast('AI configuration saved locally');
